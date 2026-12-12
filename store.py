@@ -115,10 +115,7 @@ def storyboard_cache_path(pdf_hash):
 
 def get_cached_storyboard(pdf_hash):
     payload = read_json(storyboard_cache_path(pdf_hash))
-    if payload and payload.get("style_version") == config.STYLE_VERSION:
-        return payload.get("storyboard")
-    if payload and payload.get("storyboard"):
-        # Style changed but the educational content is still valid and paid for.
+    if payload and payload.get("storyboard_version") == config.STORYBOARD_VERSION:
         return payload.get("storyboard")
     return None
 
@@ -128,7 +125,7 @@ def cache_storyboard(pdf_hash, storyboard):
         storyboard_cache_path(pdf_hash),
         {
             "pdf_hash": pdf_hash,
-            "style_version": config.STYLE_VERSION,
+            "storyboard_version": config.STORYBOARD_VERSION,
             "cached_at": time.strftime("%d %b %Y, %I:%M %p"),
             "storyboard": storyboard,
         },

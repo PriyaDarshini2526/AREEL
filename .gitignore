@@ -24,3 +24,4 @@ tests/_probe*
 .idea/
 .DS_Store
 Thumbs.db
+tests/_shots/

@@ -24,6 +24,9 @@ def create_document(pages, unreadable_pages, filename, pdf_hash):
         store.cache_storyboard(pdf_hash, storyboard)
 
     coverage = storyboard.get("coverage", {})
+    if meta.get("cached_storyboard"):
+        coverage = dict(coverage)
+        coverage["cache_hits"] = 1
     meta["ai_calls"] = 0 if meta["cached_storyboard"] else coverage.get("ai_calls", 0)
 
     document_id = store.new_document_id(pdf_hash, filename)
@@ -104,11 +107,19 @@ def document_view(document):
             "ai_calls": coverage.get("ai_calls", 0),
             "ai_errors": coverage.get("ai_errors", []),
             "fallback_chunks": coverage.get("fallback_chunks", 0),
+            "cache_hits": coverage.get("cache_hits", 0),
             "unreadable_pages": coverage.get("unreadable_pages", []),
+            "concepts_identified": coverage.get("concepts_identified", []),
+            "concepts_represented": coverage.get("concepts_represented", []),
+            "concepts_missing": coverage.get("concepts_missing", []),
+            "duplicate_concepts": coverage.get("duplicate_concepts", []),
+            "coverage_status": coverage.get("coverage_status", "estimated"),
             "note": (
                 "Coverage is measured as pages that produced at least one reel. "
                 "A page can still contain details (figures, equations, tables) that "
-                "text extraction missed."
+                "text extraction missed. Content coverage is only complete when "
+                "every identified concept is represented in a reel; otherwise "
+                "it is estimated."
             ),
         },
     }

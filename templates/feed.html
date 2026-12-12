@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>{{ document.filename }} — AREEL</title>
+<title>{{ document.filename }} â€” AREEL</title>
 
 <style>
 :root {
@@ -737,8 +737,8 @@ body.fs-mode .reel-overlay{padding:22px;}
 <nav class="nav">
   <a class="brand" href="/">areel.</a>
   <div class="nav-actions">
-    <span class="chip">🎬 <strong>{{ document.ready_count }}</strong>/{{ document.reels|length }} videos ready</span>
-    <a class="chip" href="/">＋ New PDF</a>
+    <span class="chip">ðŸŽ¬ <strong>{{ document.ready_count }}</strong>/{{ document.reels|length }} videos ready</span>
+    <a class="chip" href="/">ï¼‹ New PDF</a>
   </div>
 </nav>
 
@@ -749,7 +749,7 @@ body.fs-mode .reel-overlay{padding:22px;}
   {% endfor %}
 
   <section class="hero">
-    <div class="eyebrow">✨ YOUR PDF. REIMAGINED.</div>
+    <div class="eyebrow">âœ¨ YOUR PDF. REIMAGINED.</div>
     <h1>{{ document.filename }}</h1>
     <p class="sub">
       {{ document.reels|length }} concept reels built from {{ document.total_pages }} pages.
@@ -759,24 +759,24 @@ body.fs-mode .reel-overlay{padding:22px;}
     <div class="stats">
       <div class="stat"><b>{{ document.reels|length }}</b><span>CONCEPT REELS</span></div>
       <div class="stat"><b>{{ document.ready_count }}</b><span>MP4 RENDERED</span></div>
-      <div class="stat"><b>{{ document.coverage.page_coverage_percent }}%</b><span>PAGE COVERAGE</span></div>
+      <div class="stat"><b>{{ document.coverage.coverage_status|upper }}</b><span>CONTENT COVERAGE</span></div>
       <div class="stat"><b>{{ document.coverage.ai_calls }}</b><span>AI CALLS USED</span></div>
     </div>
   </section>
 
   <div class="feed-head">
     <div>
-      <h2 class="feed-title">▶ Watch the feed</h2>
-      <p class="feed-note">Scroll, swipe or use ↑ ↓ to move between concepts.</p>
+      <h2 class="feed-title">â–¶ Watch the feed</h2>
+      <p class="feed-note">Scroll, swipe or use â†‘ â†“ to move between concepts.</p>
     </div>
     <div style="display:flex;gap:9px;flex-wrap:wrap;">
-      <button class="btn btn-ghost" id="render-all">⚡ Render all videos</button>
-      <button class="btn btn-ghost" id="sound-toggle">🔊 Sound on</button>
+      <button class="btn btn-ghost" id="render-all">âš¡ Render all videos</button>
+      <button class="btn btn-ghost" id="sound-toggle">ðŸ”Š Sound on</button>
     </div>
   </div>
 
   <div class="render-bar" id="render-bar">
-    <span class="render-label" id="render-label">Rendering…</span>
+    <span class="render-label" id="render-label">Renderingâ€¦</span>
     <div class="render-track"><div class="render-fill" id="render-fill"></div></div>
     <span class="render-label" id="render-percent">0%</span>
   </div>
@@ -803,7 +803,7 @@ body.fs-mode .reel-overlay{padding:22px;}
                         type="button"
                         aria-label="Enter fullscreen"
                         aria-pressed="false"
-                        title="Enter fullscreen">⛶</button>
+                        title="Enter fullscreen">â›¶</button>
               </div>
             </div>
 
@@ -812,16 +812,16 @@ body.fs-mode .reel-overlay{padding:22px;}
                 <h2>{{ reel.title }}</h2>
                 <p>{{ reel.hook }}</p>
                 <div class="reel-meta">
-                  <span>📄 PDF p. {{ reel.source_pages|join(', ') }}</span>
+                  <span>ðŸ“„ PDF p. {{ reel.source_pages|join(', ') }}</span>
                   {% if reel.duration %}<span>{{ "%.1f"|format(reel.duration) }}s</span>{% endif %}
                   <span>{{ reel.beat_count }} scenes</span>
                 </div>
               </div>
 
               <div class="rail">
-                <button class="js-mute" type="button" aria-label="Toggle sound" title="Sound">🔇</button>
-                <button class="js-replay" type="button" aria-label="Replay" title="Replay">↺</button>
-                <a href="{{ reel.video_url }}" download aria-label="Download MP4" title="Download MP4">⤓</a>
+                <button class="js-mute" type="button" aria-label="Toggle sound" title="Sound">ðŸ”‡</button>
+                <button class="js-replay" type="button" aria-label="Replay" title="Replay">â†º</button>
+                <a href="{{ reel.video_url }}" download aria-label="Download MP4" title="Download MP4">â¤“</a>
               </div>
             </div>
           </div>
@@ -837,7 +837,7 @@ body.fs-mode .reel-overlay{padding:22px;}
           <button class="btn btn-primary js-render" data-index="{{ reel.index }}" type="button">
             Generate this video
           </button>
-          <p style="font-size:11px;color:#ffffff99;">{{ reel.beat_count }} scenes · PDF p. {{ reel.source_pages|join(', ') }}</p>
+          <p style="font-size:11px;color:#ffffff99;">{{ reel.beat_count }} scenes Â· PDF p. {{ reel.source_pages|join(', ') }}</p>
         </div>
         {% endif %}
 
@@ -848,20 +848,20 @@ body.fs-mode .reel-overlay{padding:22px;}
     <aside class="side">
 
       <section class="card">
-        <h3>🎬 What you are watching</h3>
+        <h3>ðŸŽ¬ What you are watching</h3>
         <p>
           Each concept is one vertical MP4: a hook, a definition, a mechanism, a formula or
-          comparison, an example and a takeaway — with AI narration and word-synced captions.
+          comparison, an example and a takeaway â€” with AI narration and word-synced captions.
         </p>
         <ul class="list" style="margin-top:12px;">
           <li><span class="dot ok"></span>Rendered locally with Pillow + ffmpeg (no browser capture)</li>
-          <li><span class="dot ok"></span>1080×1920, H.264 + AAC, playable anywhere</li>
-          <li><span class="dot ok"></span>Download any reel from the ⤓ button</li>
+          <li><span class="dot ok"></span>1080Ã—1920, H.264 + AAC, playable anywhere</li>
+          <li><span class="dot ok"></span>Download any reel from the â¤“ button</li>
         </ul>
       </section>
 
       <section class="card">
-        <h3>📊 Honest coverage</h3>
+        <h3>ðŸ“Š Honest coverage</h3>
         <div class="cover-grid">
           <div class="cover-cell">
             <b>{{ document.coverage.pages_covered|length }}</b>
@@ -879,12 +879,28 @@ body.fs-mode .reel-overlay{padding:22px;}
             <b>{{ document.coverage.fallback_chunks }}</b>
             <span>FALLBACK CHUNKS</span>
           </div>
+          <div class="cover-cell">
+            <b>{{ document.coverage.concepts_identified|length }}</b>
+            <span>CONCEPTS IDENTIFIED</span>
+          </div>
+          <div class="cover-cell">
+            <b>{{ document.coverage.concepts_represented|length }}</b>
+            <span>CONCEPTS REPRESENTED</span>
+          </div>
+          <div class="cover-cell">
+            <b>{{ document.coverage.concepts_missing|length }}</b>
+            <span>CONCEPTS MISSING</span>
+          </div>
         </div>
+
+        <p style="margin-top:12px;font-size:12px;font-weight:800;letter-spacing:.4px;">
+          {{ document.coverage.coverage_status|upper }} CONTENT COVERAGE
+        </p>
 
         {% if document.coverage.pages_missing %}
         <div class="warn-box">
           Pages {{ document.coverage.pages_missing|join(', ') }} did not produce a reel.
-          This is reported instead of hidden — those pages may be figures, tables or
+          This is reported instead of hidden â€” those pages may be figures, tables or
           front matter that the text extractor could not turn into a concept.
         </div>
         {% endif %}
@@ -903,7 +919,7 @@ body.fs-mode .reel-overlay{padding:22px;}
 
       {% if document.coverage.topics %}
       <section class="card">
-        <h3>🧠 Topics detected</h3>
+        <h3>ðŸ§  Topics detected</h3>
         <div class="recents">
           {% for topic in document.coverage.topics[:12] %}
           <span class="chip">{{ topic }}</span>
@@ -913,18 +929,18 @@ body.fs-mode .reel-overlay{padding:22px;}
       {% endif %}
 
       <section class="card">
-        <h3>⚙️ Rebuild</h3>
+        <h3>âš™ï¸ Rebuild</h3>
         <p>Failed or missing renders can be retried safely. Finished videos are cached by content hash and are never re-encoded or re-paid for.</p>
         <div class="recents" style="margin-top:12px;">
-          <button class="btn btn-ghost" id="render-failed">↻ Retry missing renders</button>
-          <a class="btn btn-ghost" href="/">＋ Upload another PDF</a>
+          <button class="btn btn-ghost" id="render-failed">â†» Retry missing renders</button>
+          <a class="btn btn-ghost" href="/">ï¼‹ Upload another PDF</a>
         </div>
       </section>
 
     </aside>
   </div>
 
-  <div class="hint">↑ ↓ to navigate · click a video to pause · 🔊 for sound</div>
+  <div class="hint">â†‘ â†“ to navigate Â· click a video to pause Â· ðŸ”Š for sound</div>
 
 </main>
 
@@ -986,7 +1002,7 @@ videos.forEach(video => {
   });
 
   if (muteButton) {
-    muteButton.textContent = soundOn ? "🔊" : "🔇";
+    muteButton.textContent = soundOn ? "ðŸ”Š" : "ðŸ”‡";
     muteButton.addEventListener("click", event => {
       event.stopPropagation();
       setSound(!soundOn);
@@ -1006,10 +1022,10 @@ function setSound(enabled) {
   soundOn = enabled;
   videos.forEach(video => { video.muted = !enabled; });
   document.querySelectorAll(".js-mute").forEach(button => {
-    button.textContent = enabled ? "🔊" : "🔇";
+    button.textContent = enabled ? "ðŸ”Š" : "ðŸ”‡";
   });
   const toggle = document.getElementById("sound-toggle");
-  if (toggle) toggle.textContent = enabled ? "🔈 Sound off" : "🔊 Sound on";
+  if (toggle) toggle.textContent = enabled ? "ðŸ”ˆ Sound off" : "ðŸ”Š Sound on";
 }
 
 const soundToggle = document.getElementById("sound-toggle");
@@ -1072,7 +1088,7 @@ function syncFullscreenUi() {
   document.body.classList.toggle("fs-mode", active);
 
   fullscreenButtons.forEach(button => {
-    button.textContent = active ? "⤡" : "⛶";
+    button.textContent = active ? "â¤¡" : "â›¶";
     button.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
     button.setAttribute("title", active ? "Exit fullscreen" : "Enter fullscreen");
     button.setAttribute("aria-pressed", active ? "true" : "false");
@@ -1161,7 +1177,7 @@ function showProgress(job) {
   renderFill.style.width = (job.percent || 0) + "%";
   renderPercent.textContent = (job.percent || 0) + "%";
 
-  const title = job.current_title ? ` · ${job.current_title}` : "";
+  const title = job.current_title ? ` Â· ${job.current_title}` : "";
   const position = job.total
     ? ` (${Math.min(job.completed + 1, job.total)}/${job.total})`
     : "";
@@ -1184,8 +1200,8 @@ function poll(jobId) {
         poller = null;
 
         renderLabel.textContent = job.status === "failed"
-          ? "Render failed — retry below"
-          : "Done — reloading";
+          ? "Render failed â€” retry below"
+          : "Done â€” reloading";
 
         setTimeout(() => window.location.reload(), 900);
       }
@@ -1197,7 +1213,7 @@ function poll(jobId) {
 
 async function startRender(index) {
   renderBar.classList.add("on");
-  renderLabel.textContent = "Starting render…";
+  renderLabel.textContent = "Starting renderâ€¦";
   renderFill.style.width = "2%";
   renderPercent.textContent = "0%";
 
@@ -1225,7 +1241,7 @@ async function startRender(index) {
 document.querySelectorAll(".js-render").forEach(button => {
   button.addEventListener("click", () => {
     button.disabled = true;
-    button.textContent = "Rendering…";
+    button.textContent = "Renderingâ€¦";
     startRender(Number(button.dataset.index));
   });
 });

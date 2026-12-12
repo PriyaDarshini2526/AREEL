@@ -182,14 +182,65 @@ def normalize_beat(raw, allowed_pages):
     heading = clean(raw.get("heading") or raw.get("title") or "", 72)
     caption = clean(raw.get("caption") or raw.get("subtitle") or "", 64)
 
+    visual = normalize_visual(raw.get("visual"), kind, narration)
+    expected_kind = BEAT_TO_VISUAL.get(kind, "cards")
+    if visual.get("kind") != expected_kind:
+        # The beat kind is authoritative: the visual must match it.
+        visual = _visual_from_narration(expected_kind, narration)
+
     return {
         "kind": kind,
         "heading": heading,
         "caption": caption,
         "narration": narration,
-        "visual": normalize_visual(raw.get("visual"), kind, narration),
+        "visual": visual,
         "source_pages": valid_pages(raw.get("source_pages"), allowed_pages),
     }
+
+
+def _visual_from_narration(kind, narration):
+    """Build a valid visual payload for ``kind`` from the beat narration."""
+    narration = clean(narration, 200) or ""
+
+    if kind == "hook":
+        words = [word for word in narration.split()[:6] if word]
+        return {"kind": "hook", "words": words or ["Think", "about", "it"]}
+
+    if kind == "definition":
+        lines = sentences(narration)[:2]
+        term = clean(" ".join(narration.split()[:3]), 64)
+        return {"kind": "definition", "term": term or "Concept", "lines": lines}
+
+    if kind in ("process", "cycle"):
+        steps = [{"title": clean(sentence, 46), "detail": ""}
+                 for sentence in sentences(narration)[:3]] or [
+            {"title": clean(narration[:46], 46), "detail": ""}]
+        return {"kind": kind, "steps": steps}
+
+    if kind == "compare":
+        items = [clean(sentence, 60) for sentence in sentences(narration)[:4]]
+        return {
+            "kind": "compare",
+            "left": {"title": "Key point", "items": items[:2] or ["Key point"]},
+            "right": {"title": "Key point", "items": items[2:4] or ["Key point"]},
+        }
+
+    if kind == "formula":
+        return {"kind": "formula", "equation": clean(narration, 120),
+                "lines": sentences(narration)[:2]}
+
+    if kind == "stat":
+        return {"kind": "stat", "value": clean(narration[:26], 26) or "N/A",
+                "label": clean(narration, 90)}
+
+    if kind == "takeaway":
+        items = [clean(sentence, 90) for sentence in sentences(narration)[:3]] or [clean(narration, 90)]
+        return {"kind": "takeaway", "items": items[:4]}
+
+    items = [{"title": clean(sentence, 60), "detail": ""}
+             for sentence in sentences(narration)[:3]] or [
+        {"title": clean(narration[:60], 60), "detail": ""}]
+    return {"kind": "cards", "items": items}
 
 
 # ------------------------------------------------------------------------- reels
@@ -261,6 +312,11 @@ def normalize_reel(raw, allowed_pages, index=0):
     # the model produced.
     if beats[0]["kind"] != "hook":
         beats.insert(0, _fallback_hook({"title": title, "source_pages": pages, "beats": beats}))
+    # A takeaway is meaningful only as the final beat: keep only the last one.
+    takefasts = [beat for beat in beats if beat["kind"] == "takeaway"]
+    if takefasts:
+        beats = [beat for beat in beats if beat["kind"] != "takeaway"]
+        beats.append(takefasts[-1])
     if beats[-1]["kind"] != "takeaway":
         beats.append(_fallback_takeaway({"title": title, "source_pages": pages, "beats": beats}))
 
@@ -296,7 +352,7 @@ def normalize_reel(raw, allowed_pages, index=0):
     return reel
 
 
-def normalize_storyboard(raw, allowed_pages, filename=""):
+def normalize_storyboard(raw, allowed_pages, filename="", concepts=None):
     """Turn model output into render-ready reels plus an honest coverage record."""
     allowed = set(allowed_pages or [])
     raw_reels = raw.get("reels") if isinstance(raw, dict) else None
@@ -315,6 +371,40 @@ def normalize_storyboard(raw, allowed_pages, filename=""):
     covered_pages = sorted({page for reel in reels for page in reel.get("source_pages", [])})
     missing_pages = sorted(allowed - set(covered_pages))
 
+    # Concept coverage: only report completeness when every identified
+    # concept is actually represented in a reel.
+    identified = list(concepts or [])
+    seen_titles, duplicate_concepts = set(), []
+    for concept in identified:
+        key = clean(concept.get("title") if isinstance(concept, dict) else concept, 120).lower()
+        if key in seen_titles:
+            if key not in duplicate_concepts:
+                duplicate_concepts.append(key)
+            continue
+        seen_titles.add(key)
+
+    represented, missing_concepts = [], []
+    for concept in identified:
+        title = clean(concept.get("title") if isinstance(concept, dict) else concept, 120)
+        key = title.lower()
+        concept_pages = set()
+        if isinstance(concept, dict):
+            try:
+                concept_pages = set(valid_pages(concept.get("source_pages"), allowed))
+            except TypeError:
+                concept_pages = set()
+        matched = any(
+            clean(reel.get("topic")).lower() == key
+            or bool(set(reel.get("source_pages", [])) & concept_pages)
+            for reel in reels
+        )
+        if matched:
+            represented.append(title)
+        else:
+            missing_concepts.append(title)
+
+    coverage_complete = bool(identified) and not missing_concepts and not duplicate_concepts
+
     return {
         "reels": reels,
         "coverage": {
@@ -326,5 +416,11 @@ def normalize_storyboard(raw, allowed_pages, filename=""):
             "pages_with_reels": covered_pages,
             "pages_without_reels": missing_pages,
             "topics": sorted({reel["topic"] for reel in reels if reel.get("topic")}),
+            "concepts_identified": [clean(concept.get("title") if isinstance(concept, dict) else concept, 120)
+                                     for concept in identified],
+            "concepts_represented": represented,
+            "concepts_missing": missing_concepts,
+            "duplicate_concepts": duplicate_concepts,
+            "coverage_status": "complete" if coverage_complete else "estimated",
         },
     }

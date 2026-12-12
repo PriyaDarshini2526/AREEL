@@ -44,6 +44,7 @@ WRITING RULES
 - source_pages must come from the VALID PAGE NUMBERS list.
 - Every valid page number must appear in at least one reel's source_pages,
   so no supplied page is silently skipped.
+- Do not skip a supplied concept: every concept listed below gets a reel.
 - Equations must use unicode maths symbols: rho, mu, x, squared, sqrt, arrows.
   Example: "v = (2/9) x (rho_p - rho_f) x g x r^2 / mu".
 
@@ -65,6 +66,9 @@ Return JSON only, no markdown fence:
 "narration":"spoken sentence","visual":{{"kind":"hook","words":["a","b","c"]}}}},
 {{"kind":"definition","heading":"...","caption":"...","narration":"...",
 "visual":{{"kind":"definition","term":"...","lines":["..."]}}}}]}}]}}
+
+CONCEPTS DETECTED IN THE PAGES (a reel is required for each of these):
+{concepts_list}
 
 PAGES SENT IN THIS CHUNK:
 {page_text}
@@ -137,10 +141,11 @@ def _page_block(pages):
     return "\n".join(parts)
 
 
-def _ask_model(pages, concepts):
+def _ask_model(pages, concepts, concepts_list):
     numbers = [page["page_number"] for page in pages]
     prompt = PROMPT.format(
         concepts=concepts,
+        concepts_list=json.dumps(concepts_list),
         page_text=_page_block(pages),
         page_numbers=json.dumps(numbers),
     )
@@ -207,10 +212,49 @@ def _fallback_reels(pages, limit=3):
 
 
 # ------------------------------------------------------------------- public API
+# Strict heading shape: words only, no colons or digits.
+_HEADING_STRICT = re.compile(r"^[A-Z][A-Za-z0-9 ,()/+&'\-]*$")
+
+
+def _extract_concepts(pages, limit=12):
+    """Deterministic concept pre-pass.
+
+    Finds heading-like lines that have supporting body text. This is a
+    cheap local heuristic only: it does not replace the model's concept
+    identification, it just gives the model a starting concept list so
+    reels can be concept-specific and nothing obvious is skipped.
+    """
+    concepts, seen = [], set()
+    for page in pages:
+        text = (page.get("text") or "").strip()
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        index = 0
+        while index < len(lines) and len(concepts) < limit:
+            line = lines[index]
+            words = line.split()
+            if not _HEADING_STRICT.match(line) or len(words) > 9 or len(words) < 2:
+                index += 1
+                continue
+            body = " ".join(lines[index + 1:index + 6])
+            if len(body) < 30:
+                index += 1
+                continue
+            key = re.sub(r"\s+", " ", line).strip().lower()
+            if key in seen:
+                index += 1
+                continue
+            seen.add(key)
+            concepts.append({"title": line, "source_pages": [page["page_number"]]})
+            index += 1
+    return concepts
+
+
 def build_storyboard(pages, unreadable_pages, filename):
     """Return (storyboard, meta). Uses the cached storyboard when available."""
     readable = [page for page in pages if (page.get("text") or "").strip()]
     valid_pages = [page["page_number"] for page in readable]
+    detected = _extract_concepts(readable)
+    detected_titles = [concept["title"] for concept in detected]
 
     raw_reels = []
     errors = []
@@ -221,7 +265,7 @@ def build_storyboard(pages, unreadable_pages, filename):
         for call_pages in _chunk_pages_by_budget(chunk, config.CALL_CHAR_BUDGET):
             try:
                 calls += 1
-                raw_reels.extend(_ask_model(call_pages, config.CONCEPTS_PER_AI_CALL))
+                raw_reels.extend(_ask_model(call_pages, config.CONCEPTS_PER_AI_CALL, detected_titles))
             except Exception as error:
                 message = f"{type(error).__name__}: {error}"
                 errors.append(message[:300])
@@ -231,7 +275,7 @@ def build_storyboard(pages, unreadable_pages, filename):
                 raw_reels.extend(_fallback_reels(call_pages))
                 fallback_chunks += 1
 
-    normalized = sb.normalize_storyboard({"reels": raw_reels}, valid_pages, filename)
+    normalized = sb.normalize_storyboard({"reels": raw_reels}, valid_pages, filename, detected)
     normalized["coverage"].update({
         "total_pages": len(pages),
         "readable_pages": len(readable),

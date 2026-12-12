@@ -55,7 +55,7 @@ PRESET = os.getenv("AREEL_PRESET", "veryfast")
 #                        typography, pacing). Invalidates rendered MP4s only.
 # Changing how content is generated must never force a re-encode of videos that
 # are already correct, and a new video style must never re-buy a storyboard.
-STORYBOARD_VERSION = "areel-story-2"
+STORYBOARD_VERSION = "areel-story-3"
 STYLE_VERSION = "areel-video-4"
 
 # Scene pacing (seconds).
