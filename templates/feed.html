@@ -1,0 +1,1265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>{{ document.filename }} — AREEL</title>
+
+<style>
+:root {
+  --purple:#8B75FF;
+  --pink:#FF83B7;
+  --yellow:#FFC857;
+  --mint:#63DCC5;
+  --dark:#29243F;
+  --muted:#858096;
+  --bg:#FFF8F2;
+  --white:#FFFFFF;
+  --line:#EEE8F5;
+  --good:#22B88A;
+  --warn:#E5A52E;
+  --bad:#E76D83;
+  --radius:22px;
+}
+
+*{box-sizing:border-box;}
+
+html,body{margin:0;padding:0;}
+
+body{
+  background:
+    radial-gradient(900px 500px at 5% 0%,#EDE7FF 0%,transparent 65%),
+    radial-gradient(800px 500px at 100% 0%,#FFE7F1 0%,transparent 60%),
+    var(--bg);
+  color:var(--dark);
+  font-family:Inter,"Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+a{color:inherit;}
+
+.nav{
+  position:sticky;
+  top:0;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:14px 22px;
+  background:#FFF8F2E8;
+  border-bottom:1px solid #29243F12;
+  backdrop-filter:blur(18px);
+}
+
+.brand{
+  font-size:26px;
+  font-weight:950;
+  letter-spacing:-1px;
+  text-decoration:none;
+  background:linear-gradient(92deg,var(--purple),var(--pink));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.nav-actions{display:flex;align-items:center;gap:10px;}
+
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 14px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--white);
+  color:var(--muted);
+  font-size:12px;
+  font-weight:750;
+  text-decoration:none;
+  white-space:nowrap;
+}
+
+.chip strong{color:var(--dark);}
+
+.btn{
+  border:0;
+  border-radius:999px;
+  padding:11px 18px;
+  font:inherit;
+  font-weight:800;
+  font-size:13px;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:transform .15s ease,filter .15s ease,box-shadow .15s ease;
+}
+
+.btn:hover{transform:translateY(-2px);filter:brightness(1.03);}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+
+.btn-primary{
+  background:linear-gradient(100deg,var(--purple),var(--pink));
+  color:#fff;
+  box-shadow:0 9px 22px #8B75FF35;
+}
+
+.btn-ghost{
+  background:var(--white);
+  color:var(--dark);
+  border:1px solid var(--line);
+  box-shadow:0 3px 12px #29243F08;
+}
+
+.btn-ghost:hover{
+  border-color:#C9BFFF;
+  background:#F8F5FF;
+}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 90px;}
+
+.hero{padding:34px 0 8px;}
+
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:11px;
+  font-weight:950;
+  letter-spacing:2.2px;
+  color:#8068F0;
+  background:#8B75FF12;
+  border:1px solid #8B75FF25;
+  border-radius:999px;
+  padding:8px 13px;
+}
+
+h1{
+  font-size:clamp(26px,4.4vw,40px);
+  line-height:1.1;
+  margin:14px 0 9px;
+  letter-spacing:-1.1px;
+  word-break:break-word;
+  color:var(--dark);
+}
+
+.sub{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.7;
+  margin:0;
+  max-width:70ch;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin:22px 0 8px;
+}
+
+.stat{
+  position:relative;
+  overflow:hidden;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px;
+  box-shadow:0 5px 18px #29243F08;
+}
+
+.stat:nth-child(1){border-top:3px solid var(--purple);}
+.stat:nth-child(2){border-top:3px solid var(--pink);}
+.stat:nth-child(3){border-top:3px solid var(--yellow);}
+.stat:nth-child(4){border-top:3px solid var(--mint);}
+
+.stat b{
+  display:block;
+  font-size:25px;
+  line-height:1.2;
+  color:var(--dark);
+}
+
+.stat span{
+  display:block;
+  margin-top:5px;
+  font-size:10px;
+  color:var(--muted);
+  font-weight:850;
+  letter-spacing:.7px;
+}
+
+/* FEED HEADER */
+
+.feed-head{
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  margin:34px 0 16px;
+}
+
+.feed-title{font-size:21px;margin:0 0 5px;color:var(--dark);}
+.feed-note{color:var(--muted);font-size:13px;margin:0;}
+
+/* RENDER PROGRESS */
+
+.render-bar{
+  display:none;
+  align-items:center;
+  gap:12px;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:13px 15px;
+  margin-bottom:16px;
+  box-shadow:0 4px 15px #29243F08;
+}
+
+.render-bar.on{display:flex;}
+
+.render-track{
+  flex:1;
+  height:9px;
+  border-radius:99px;
+  background:#F0ECF8;
+  overflow:hidden;
+}
+
+.render-fill{
+  height:100%;
+  width:0%;
+  border-radius:99px;
+  background:linear-gradient(90deg,var(--purple),var(--pink),var(--yellow));
+  transition:width .35s ease;
+}
+
+.render-label{
+  font-size:12px;
+  color:var(--muted);
+  font-weight:750;
+  white-space:nowrap;
+}
+
+/* PLAYER LAYOUT */
+
+.player-shell{
+  display:grid;
+  grid-template-columns:minmax(0,420px) 1fr;
+  gap:28px;
+  align-items:start;
+}
+
+@media(max-width:900px){
+  .player-shell{grid-template-columns:1fr;}
+  .side{order:2;}
+}
+
+.feed{
+  position:relative;
+  width:100%;
+  max-width:420px;
+  margin:0 auto;
+  height:min(78svh,760px);
+  min-height:520px;
+  overflow-y:auto;
+  scroll-snap-type:y mandatory;
+  border-radius:28px;
+  background:#100D1B;
+  box-shadow:0 25px 60px #29243F35,0 0 0 4px #FFFFFF;
+  scrollbar-width:none;
+}
+
+.feed::-webkit-scrollbar{display:none;}
+
+.reel{
+  position:relative;
+  height:100%;
+  min-height:100%;
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  overflow:hidden;
+  background:#100D1B;
+  isolation:isolate;
+}
+
+.reel video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  background:#100D1B;
+}
+
+.reel-stage{position:absolute;inset:0;}
+
+.reel-poster{
+  position:absolute;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+}
+
+.reel-overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:16px;
+  background:linear-gradient(
+    180deg,
+    #00000070 0%,
+    transparent 24%,
+    transparent 52%,
+    #000000DB 100%
+  );
+  pointer-events:none;
+}
+
+.reel-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.reel-index{
+  background:#29243FBB;
+  border:1px solid #FFFFFF55;
+  border-radius:999px;
+  padding:7px 11px;
+  color:#fff;
+  backdrop-filter:blur(8px);
+}
+
+.reel-topic{
+  background:#8B75FFDD;
+  border:1px solid #FFFFFF66;
+  border-radius:999px;
+  padding:7px 11px;
+  color:#fff;
+  max-width:60%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  backdrop-filter:blur(8px);
+}
+
+.reel-top-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  pointer-events:auto;
+}
+
+.fs-btn{
+  flex:none;
+  width:36px;
+  height:36px;
+  padding:0;
+  border-radius:50%;
+  border:1px solid #FFFFFF55;
+  background:#29243FBB;
+  color:#fff;
+  display:grid;
+  place-items:center;
+  font-size:16px;
+  line-height:1;
+  cursor:pointer;
+  backdrop-filter:blur(8px);
+  transition:transform .15s ease,background .15s ease;
+}
+
+.fs-btn:hover{background:var(--purple);transform:scale(1.06);}
+.fs-btn:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+
+.reel-bottom{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.reel-copy{min-width:0;}
+
+.reel-copy h2{
+  font-size:23px;
+  line-height:1.15;
+  margin:0 0 7px;
+  letter-spacing:-.4px;
+  color:#fff;
+  text-shadow:0 2px 18px #00000080;
+}
+
+.reel-copy p{
+  margin:0 0 11px;
+  font-size:12.5px;
+  line-height:1.5;
+  color:#FFFFFFE8;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+.reel-meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  font-size:10px;
+  font-weight:800;
+}
+
+.reel-meta span{
+  background:#29243FCC;
+  border:1px solid #FFFFFF44;
+  color:#fff;
+  border-radius:999px;
+  padding:6px 9px;
+  backdrop-filter:blur(6px);
+}
+
+.rail{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  pointer-events:auto;
+}
+
+.rail button,.rail a{
+  width:43px;
+  height:43px;
+  border-radius:50%;
+  border:1px solid #FFFFFF55;
+  background:#29243FCC;
+  color:#fff;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  font-size:17px;
+  text-decoration:none;
+  backdrop-filter:blur(8px);
+  transition:transform .15s ease,background .15s ease;
+}
+
+.rail button:hover,.rail a:hover{
+  background:var(--purple);
+  transform:scale(1.07);
+}
+
+.video-progress{
+  position:absolute;
+  left:14px;
+  right:14px;
+  bottom:8px;
+  height:4px;
+  border-radius:99px;
+  background:#FFFFFF66;
+  overflow:hidden;
+}
+
+.video-progress i{
+  display:block;
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--pink),var(--yellow));
+  border-radius:99px;
+}
+
+/* EMPTY REEL */
+
+.reel-empty{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  padding:26px;
+  text-align:center;
+  color:#fff;
+  background:
+    radial-gradient(circle at 15% 15%,#FF83B755,transparent 35%),
+    radial-gradient(circle at 90% 85%,#FFC85755,transparent 35%),
+    linear-gradient(145deg,#5140A5,#30264F 65%,#29243F);
+}
+
+.reel-empty h3{font-size:21px;margin:0;line-height:1.2;}
+.reel-empty p{margin:0;font-size:12.5px;color:#FFFFFFD9;line-height:1.6;}
+
+.reel-empty .badge{
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.4px;
+  color:#fff;
+  background:#FFFFFF20;
+  border:1px solid #FFFFFF55;
+  padding:8px 13px;
+  border-radius:999px;
+}
+
+/* FULLSCREEN */
+
+body.fs-mode{overflow:hidden;}
+
+body.fs-mode .feed{
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  max-width:none;
+  min-height:0;
+  margin:0;
+  border-radius:0;
+  box-shadow:none;
+  background:#000;
+  z-index:999;
+}
+
+body.fs-mode .reel{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#05040C;
+}
+
+body.fs-mode .reel-stage,
+body.fs-mode .reel-empty{
+  position:relative;
+  inset:auto;
+  width:min(100vw,calc(100vh * 9 / 16));
+  height:min(100vh,calc(100vw * 16 / 9));
+  overflow:hidden;
+  border-radius:0;
+  background:#000;
+}
+
+@supports(height:100dvh){
+  body.fs-mode .feed{height:100dvh;}
+
+  body.fs-mode .reel-stage,
+  body.fs-mode .reel-empty{
+    width:min(100vw,calc(100dvh * 9 / 16));
+    height:min(100dvh,calc(100vw * 16 / 9));
+  }
+}
+
+body.fs-mode .reel-overlay{padding:22px;}
+
+@media(max-width:520px){
+  body.fs-mode .reel-overlay{padding:14px;}
+}
+
+/* SIDE PANELS */
+
+.side{display:flex;flex-direction:column;gap:15px;}
+
+.card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:19px;
+  box-shadow:0 6px 22px #29243F08;
+}
+
+.card h3{
+  margin:0 0 11px;
+  font-size:15px;
+  letter-spacing:-.2px;
+  color:var(--dark);
+}
+
+.card p{
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.75;
+}
+
+.list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+
+.list li{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  font-size:12.5px;
+  color:#625D76;
+  line-height:1.55;
+}
+
+.dot{
+  flex:none;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  margin-top:5px;
+  background:var(--purple);
+}
+
+.dot.ok{background:var(--mint);}
+.dot.warn{background:var(--yellow);}
+
+.cover-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-top:4px;
+}
+
+.cover-cell{
+  background:#FAF8FF;
+  border:1px solid #EEE9FA;
+  border-radius:14px;
+  padding:12px;
+}
+
+.cover-cell:nth-child(1){background:#F2EEFF;}
+.cover-cell:nth-child(2){background:#FFF0F5;}
+.cover-cell:nth-child(3){background:#FFF8E7;}
+.cover-cell:nth-child(4){background:#EFFFFB;}
+
+.cover-cell b{
+  display:block;
+  font-size:21px;
+  color:var(--dark);
+}
+
+.cover-cell span{
+  font-size:10px;
+  color:var(--muted);
+  font-weight:800;
+}
+
+.warn-box{
+  background:#FFF7E6;
+  border:1px solid #F5DDA5;
+  border-radius:14px;
+  padding:13px 14px;
+  color:#886321;
+  font-size:12px;
+  line-height:1.65;
+  margin-top:12px;
+}
+
+.flash{
+  background:#EFFFF9;
+  border:1px solid #BCEBDD;
+  color:#16815E;
+  border-radius:14px;
+  padding:13px 15px;
+  font-size:13px;
+  margin:16px 0;
+}
+
+.flash.error{
+  background:#FFF0F2;
+  border-color:#F5C4CE;
+  color:#B94E64;
+}
+
+.recents{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+
+.recents a{
+  font-size:12px;
+  text-decoration:none;
+  color:#6556B3;
+  background:#F2EEFF;
+  border:1px solid #E2DAFF;
+  border-radius:999px;
+  padding:8px 13px;
+}
+
+.recents a:hover{background:#E9E2FF;}
+
+.recents .chip{
+  background:#F7F3FF;
+  color:#6556B3;
+  border-color:#E8E0FF;
+  white-space:normal;
+}
+
+.hint{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11.5px;
+  color:var(--muted);
+  justify-content:center;
+  margin-top:15px;
+}
+
+@media(max-width:650px){
+  .nav{padding:12px 14px;}
+  .nav-actions{gap:6px;}
+  .nav-actions .chip{padding:7px 9px;font-size:10px;}
+  .wrap{padding-left:13px;padding-right:13px;}
+  .hero{padding-top:25px;}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .feed-head{margin-top:27px;}
+  .feed{height:76svh;min-height:480px;border-radius:23px;}
+  .reel-copy h2{font-size:20px;}
+  .card{padding:16px;}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important;}
+}
+</style>
+</head>
+
+<body>
+
+<nav class="nav">
+  <a class="brand" href="/">areel.</a>
+  <div class="nav-actions">
+    <span class="chip">🎬 <strong>{{ document.ready_count }}</strong>/{{ document.reels|length }} videos ready</span>
+    <a class="chip" href="/">＋ New PDF</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  {% for message in messages %}
+  <div class="flash">{{ message }}</div>
+  {% endfor %}
+
+  <section class="hero">
+    <div class="eyebrow">✨ YOUR PDF. REIMAGINED.</div>
+    <h1>{{ document.filename }}</h1>
+    <p class="sub">
+      {{ document.reels|length }} concept reels built from {{ document.total_pages }} pages.
+      Every reel is a real MP4: narrated, captioned, vertical, and rendered locally on this machine.
+    </p>
+
+    <div class="stats">
+      <div class="stat"><b>{{ document.reels|length }}</b><span>CONCEPT REELS</span></div>
+      <div class="stat"><b>{{ document.ready_count }}</b><span>MP4 RENDERED</span></div>
+      <div class="stat"><b>{{ document.coverage.page_coverage_percent }}%</b><span>PAGE COVERAGE</span></div>
+      <div class="stat"><b>{{ document.coverage.ai_calls }}</b><span>AI CALLS USED</span></div>
+    </div>
+  </section>
+
+  <div class="feed-head">
+    <div>
+      <h2 class="feed-title">▶ Watch the feed</h2>
+      <p class="feed-note">Scroll, swipe or use ↑ ↓ to move between concepts.</p>
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;">
+      <button class="btn btn-ghost" id="render-all">⚡ Render all videos</button>
+      <button class="btn btn-ghost" id="sound-toggle">🔊 Sound on</button>
+    </div>
+  </div>
+
+  <div class="render-bar" id="render-bar">
+    <span class="render-label" id="render-label">Rendering…</span>
+    <div class="render-track"><div class="render-fill" id="render-fill"></div></div>
+    <span class="render-label" id="render-percent">0%</span>
+  </div>
+
+  <div class="player-shell">
+
+    <div class="feed" id="feed">
+      {% for reel in document.reels %}
+      <article class="reel" id="reel-{{ reel.index }}" data-index="{{ reel.index }}">
+
+        {% if reel.ready %}
+        <div class="reel-stage">
+          <video class="reel-video"
+                 src="{{ reel.video_url }}"
+                 poster="{{ reel.poster_url }}"
+                 playsinline muted loop preload="metadata"></video>
+
+          <div class="reel-overlay">
+            <div class="reel-top">
+              <span class="reel-index">{{ "%02d"|format(loop.index) }} / {{ "%02d"|format(document.reels|length) }}</span>
+              <div class="reel-top-actions">
+                {% if reel.topic %}<span class="reel-topic">{{ reel.topic }}</span>{% endif %}
+                <button class="fs-btn js-fullscreen"
+                        type="button"
+                        aria-label="Enter fullscreen"
+                        aria-pressed="false"
+                        title="Enter fullscreen">⛶</button>
+              </div>
+            </div>
+
+            <div class="reel-bottom">
+              <div class="reel-copy">
+                <h2>{{ reel.title }}</h2>
+                <p>{{ reel.hook }}</p>
+                <div class="reel-meta">
+                  <span>📄 PDF p. {{ reel.source_pages|join(', ') }}</span>
+                  {% if reel.duration %}<span>{{ "%.1f"|format(reel.duration) }}s</span>{% endif %}
+                  <span>{{ reel.beat_count }} scenes</span>
+                </div>
+              </div>
+
+              <div class="rail">
+                <button class="js-mute" type="button" aria-label="Toggle sound" title="Sound">🔇</button>
+                <button class="js-replay" type="button" aria-label="Replay" title="Replay">↺</button>
+                <a href="{{ reel.video_url }}" download aria-label="Download MP4" title="Download MP4">⤓</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="video-progress"><i></i></div>
+        </div>
+
+        {% else %}
+        <div class="reel-empty">
+          <span class="badge">VIDEO NOT RENDERED</span>
+          <h3>{{ reel.title }}</h3>
+          <p>{{ reel.hook }}</p>
+          <button class="btn btn-primary js-render" data-index="{{ reel.index }}" type="button">
+            Generate this video
+          </button>
+          <p style="font-size:11px;color:#ffffff99;">{{ reel.beat_count }} scenes · PDF p. {{ reel.source_pages|join(', ') }}</p>
+        </div>
+        {% endif %}
+
+      </article>
+      {% endfor %}
+    </div>
+
+    <aside class="side">
+
+      <section class="card">
+        <h3>🎬 What you are watching</h3>
+        <p>
+          Each concept is one vertical MP4: a hook, a definition, a mechanism, a formula or
+          comparison, an example and a takeaway — with AI narration and word-synced captions.
+        </p>
+        <ul class="list" style="margin-top:12px;">
+          <li><span class="dot ok"></span>Rendered locally with Pillow + ffmpeg (no browser capture)</li>
+          <li><span class="dot ok"></span>1080×1920, H.264 + AAC, playable anywhere</li>
+          <li><span class="dot ok"></span>Download any reel from the ⤓ button</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h3>📊 Honest coverage</h3>
+        <div class="cover-grid">
+          <div class="cover-cell">
+            <b>{{ document.coverage.pages_covered|length }}</b>
+            <span>PAGES WITH A REEL</span>
+          </div>
+          <div class="cover-cell">
+            <b>{{ document.coverage.pages_missing|length }}</b>
+            <span>PAGES WITHOUT</span>
+          </div>
+          <div class="cover-cell">
+            <b>{{ document.coverage.reels_generated }}</b>
+            <span>REELS BUILT</span>
+          </div>
+          <div class="cover-cell">
+            <b>{{ document.coverage.fallback_chunks }}</b>
+            <span>FALLBACK CHUNKS</span>
+          </div>
+        </div>
+
+        {% if document.coverage.pages_missing %}
+        <div class="warn-box">
+          Pages {{ document.coverage.pages_missing|join(', ') }} did not produce a reel.
+          This is reported instead of hidden — those pages may be figures, tables or
+          front matter that the text extractor could not turn into a concept.
+        </div>
+        {% endif %}
+
+        {% if document.unreadable_pages %}
+        <div class="warn-box">
+          Pages {{ document.unreadable_pages|join(', ') }} had no extractable text (likely scanned).
+          They were skipped and are counted as unreadable.
+        </div>
+        {% endif %}
+
+        <p style="margin-top:12px;font-size:11.5px;">
+          {{ document.coverage.note }}
+        </p>
+      </section>
+
+      {% if document.coverage.topics %}
+      <section class="card">
+        <h3>🧠 Topics detected</h3>
+        <div class="recents">
+          {% for topic in document.coverage.topics[:12] %}
+          <span class="chip">{{ topic }}</span>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="card">
+        <h3>⚙️ Rebuild</h3>
+        <p>Failed or missing renders can be retried safely. Finished videos are cached by content hash and are never re-encoded or re-paid for.</p>
+        <div class="recents" style="margin-top:12px;">
+          <button class="btn btn-ghost" id="render-failed">↻ Retry missing renders</button>
+          <a class="btn btn-ghost" href="/">＋ Upload another PDF</a>
+        </div>
+      </section>
+
+    </aside>
+  </div>
+
+  <div class="hint">↑ ↓ to navigate · click a video to pause · 🔊 for sound</div>
+
+</main>
+
+<script>
+"use strict";
+
+const DOC_ID = "{{ document.id }}";
+const feed = document.getElementById("feed");
+const videos = Array.from(document.querySelectorAll("video.reel-video"));
+const slides = Array.from(document.querySelectorAll(".reel"));
+let soundOn = false;
+
+/* PLAYBACK */
+
+function pauseOthers(current) {
+  videos.forEach(video => {
+    if (video !== current) video.pause();
+  });
+}
+
+function playSlide(slide) {
+  const video = slide.querySelector("video.reel-video");
+  if (!video) return;
+  pauseOthers(video);
+  const promise = video.play();
+  if (promise && promise.catch) promise.catch(() => {});
+}
+
+if ("IntersectionObserver" in window && feed) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && entry.intersectionRatio > 0.55) {
+        playSlide(entry.target);
+        history.replaceState(null, "", "#reel-" + entry.target.dataset.index);
+      } else {
+        const video = entry.target.querySelector("video.reel-video");
+        if (video) video.pause();
+      }
+    });
+  }, { root: feed, threshold: [0, 0.55, 0.9] });
+
+  slides.forEach(slide => observer.observe(slide));
+}
+
+videos.forEach(video => {
+  const slide = video.closest(".reel");
+  const bar = slide.querySelector(".video-progress i");
+  const muteButton = slide.querySelector(".js-mute");
+  const replayButton = slide.querySelector(".js-replay");
+
+  video.addEventListener("timeupdate", () => {
+    if (!video.duration || !bar) return;
+    bar.style.width = (video.currentTime / video.duration) * 100 + "%";
+  });
+
+  video.addEventListener("click", () => {
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  });
+
+  if (muteButton) {
+    muteButton.textContent = soundOn ? "🔊" : "🔇";
+    muteButton.addEventListener("click", event => {
+      event.stopPropagation();
+      setSound(!soundOn);
+    });
+  }
+
+  if (replayButton) {
+    replayButton.addEventListener("click", event => {
+      event.stopPropagation();
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    });
+  }
+});
+
+function setSound(enabled) {
+  soundOn = enabled;
+  videos.forEach(video => { video.muted = !enabled; });
+  document.querySelectorAll(".js-mute").forEach(button => {
+    button.textContent = enabled ? "🔊" : "🔇";
+  });
+  const toggle = document.getElementById("sound-toggle");
+  if (toggle) toggle.textContent = enabled ? "🔈 Sound off" : "🔊 Sound on";
+}
+
+const soundToggle = document.getElementById("sound-toggle");
+if (soundToggle) {
+  soundToggle.addEventListener("click", () => {
+    setSound(!soundOn);
+    const active = slides.find(slide => slide.getBoundingClientRect().top >= -40);
+    if (soundOn && active) playSlide(active);
+  });
+}
+
+/* NAVIGATION */
+
+function goTo(offset) {
+  const current = slides.findIndex(slide => {
+    const rect = slide.getBoundingClientRect();
+    const feedRect = feed.getBoundingClientRect();
+    return Math.abs(rect.top - feedRect.top) < feedRect.height * 0.5;
+  });
+  const target = slides[Math.max(0, Math.min(slides.length - 1, (current < 0 ? 0 : current) + offset))];
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.addEventListener("keydown", event => {
+  if (event.key === "ArrowDown" || event.key === "PageDown") {
+    event.preventDefault();
+    goTo(1);
+  }
+  if (event.key === "ArrowUp" || event.key === "PageUp") {
+    event.preventDefault();
+    goTo(-1);
+  }
+  if (event.key === " ") {
+    const video = document.querySelector("video.reel-video");
+    if (video) {
+      event.preventDefault();
+      video.paused ? video.play().catch(() => {}) : video.pause();
+    }
+  }
+});
+
+/* FULLSCREEN */
+
+const fullscreenButtons = Array.from(document.querySelectorAll(".js-fullscreen"));
+let cssExpanded = false;
+
+function fsElement() {
+  return document.fullscreenElement ||
+         document.webkitFullscreenElement ||
+         document.msFullscreenElement ||
+         null;
+}
+
+function isExpanded() {
+  return Boolean(fsElement()) || cssExpanded;
+}
+
+function syncFullscreenUi() {
+  const active = isExpanded();
+  document.body.classList.toggle("fs-mode", active);
+
+  fullscreenButtons.forEach(button => {
+    button.textContent = active ? "⤡" : "⛶";
+    button.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+    button.setAttribute("title", active ? "Exit fullscreen" : "Enter fullscreen");
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
+function enterFullscreen() {
+  if (!feed || isExpanded()) return;
+
+  cssExpanded = true;
+  syncFullscreenUi();
+
+  const request = feed.requestFullscreen ||
+                  feed.webkitRequestFullscreen ||
+                  feed.msRequestFullscreen;
+
+  if (!request) return;
+
+  try {
+    const result = request.call(feed);
+    if (result && typeof result.catch === "function") {
+      result.catch(() => {});
+    }
+  } catch (error) {
+    /* CSS fullscreen fallback remains active */
+  }
+}
+
+function exitFullscreen() {
+  cssExpanded = false;
+
+  const exit = document.exitFullscreen ||
+               document.webkitExitFullscreen ||
+               document.msExitFullscreen;
+
+  if (fsElement() && exit) {
+    try {
+      const result = exit.call(document);
+      if (result && typeof result.catch === "function") result.catch(() => {});
+    } catch (error) {
+      /* UI is restored below */
+    }
+  }
+
+  syncFullscreenUi();
+}
+
+function toggleFullscreen() {
+  if (isExpanded()) exitFullscreen();
+  else enterFullscreen();
+}
+
+fullscreenButtons.forEach(button => {
+  button.addEventListener("click", event => {
+    event.stopPropagation();
+    toggleFullscreen();
+  });
+});
+
+["fullscreenchange", "webkitfullscreenchange", "MSFullscreenChange"].forEach(name => {
+  document.addEventListener(name, () => {
+    if (!fsElement()) cssExpanded = false;
+    syncFullscreenUi();
+  });
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && cssExpanded && !fsElement()) {
+    exitFullscreen();
+  }
+});
+
+/* RENDERING */
+
+const renderBar = document.getElementById("render-bar");
+const renderFill = document.getElementById("render-fill");
+const renderLabel = document.getElementById("render-label");
+const renderPercent = document.getElementById("render-percent");
+
+let poller = null;
+
+function showProgress(job) {
+  if (!job || job.status === "idle") return;
+
+  renderBar.classList.add("on");
+  renderFill.style.width = (job.percent || 0) + "%";
+  renderPercent.textContent = (job.percent || 0) + "%";
+
+  const title = job.current_title ? ` · ${job.current_title}` : "";
+  const position = job.total
+    ? ` (${Math.min(job.completed + 1, job.total)}/${job.total})`
+    : "";
+
+  renderLabel.textContent = `Rendering${position}${title}`;
+}
+
+function poll(jobId) {
+  if (poller) clearInterval(poller);
+
+  poller = setInterval(async () => {
+    try {
+      const response = await fetch(`/render/${DOC_ID}/status`, { cache: "no-store" });
+      const job = await response.json();
+
+      showProgress(job);
+
+      if (job.status === "done" || job.status === "failed") {
+        clearInterval(poller);
+        poller = null;
+
+        renderLabel.textContent = job.status === "failed"
+          ? "Render failed — retry below"
+          : "Done — reloading";
+
+        setTimeout(() => window.location.reload(), 900);
+      }
+    } catch (error) {
+      console.warn("status poll failed", error);
+    }
+  }, 1200);
+}
+
+async function startRender(index) {
+  renderBar.classList.add("on");
+  renderLabel.textContent = "Starting render…";
+  renderFill.style.width = "2%";
+  renderPercent.textContent = "0%";
+
+  const url = index === null || index === undefined
+    ? `/render/${DOC_ID}`
+    : `/render/${DOC_ID}?index=${index}`;
+
+  try {
+    const response = await fetch(url, { method: "POST" });
+    const job = await response.json();
+
+    if (!response.ok) {
+      renderLabel.textContent = job.error || "Could not start render";
+      return;
+    }
+
+    showProgress(job);
+    poll(job.id);
+  } catch (error) {
+    renderLabel.textContent = "Could not connect to the render service";
+    console.error(error);
+  }
+}
+
+document.querySelectorAll(".js-render").forEach(button => {
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    button.textContent = "Rendering…";
+    startRender(Number(button.dataset.index));
+  });
+});
+
+const renderAll = document.getElementById("render-all");
+if (renderAll) {
+  renderAll.addEventListener("click", () => {
+    renderAll.disabled = true;
+    startRender(null);
+  });
+}
+
+const renderFailed = document.getElementById("render-failed");
+if (renderFailed) {
+  renderFailed.addEventListener("click", () => {
+    renderFailed.disabled = true;
+    startRender(null);
+  });
+}
+
+/* RESUME EXISTING JOB */
+
+(function resume() {
+  {% if job and job.status in ("queued", "rendering") %}
+  showProgress({{ job|tojson }});
+  poll({{ job.id|tojson }});
+  {% endif %}
+
+  if (window.location.hash) {
+    const target = document.querySelector(window.location.hash);
+    if (target) target.scrollIntoView({ block: "start" });
+  }
+})();
+</script>
+
+</body>
+</html>

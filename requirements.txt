@@ -1,0 +1,10 @@
+# AREEL runtime dependencies (Python 3.10+)
+flask>=3.1
+pymupdf>=1.28
+python-dotenv>=1.2
+adaption>=0.21
+
+# Local video rendering
+pillow>=10.0          # frame composition
+imageio-ffmpeg>=0.5   # bundled ffmpeg binary: H.264 + AAC encoding
+edge-tts>=7.0         # natural narration (falls back to Windows SAPI offline)

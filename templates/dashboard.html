@@ -1,0 +1,1781 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AREEL — Your PDF. Reimagined.</title>
+
+<style>
+:root {
+    --purple:#8059ed;
+    --pink:#ed70b7;
+    --dark:#211d35;
+    --muted:#77738a;
+    --bg:#f7f5ff;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--dark);
+    font-family:Inter,"Segoe UI",sans-serif;
+}
+
+.navbar {
+    position:sticky;
+    top:0;
+    z-index:20;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 6%;
+    background:#ffffffed;
+    border-bottom:1px solid #eeeafa;
+    backdrop-filter:blur(12px);
+}
+
+.logo {
+    color:var(--purple);
+    font-size:27px;
+    font-weight:950;
+    text-decoration:none;
+}
+
+.nav-tag {
+    color:var(--muted);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+
+.dashboard {
+    max-width:1100px;
+    margin:auto;
+    padding:22px 16px 60px;
+}
+
+.welcome { margin:20px 0; }
+
+.eyebrow {
+    color:var(--purple);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:2px;
+}
+
+h1 {
+    font-size:clamp(30px,5vw,46px);
+    margin:10px 0;
+}
+
+.gradient {
+    background:linear-gradient(90deg,#8059ed,#ed70b7);
+    color:transparent;
+    background-clip:text;
+}
+
+.subtitle,.muted {
+    color:var(--muted);
+    line-height:1.7;
+}
+
+.document-card,.info-card {
+    background:white;
+    border:1px solid #eeeafa;
+    border-radius:20px;
+    padding:19px;
+    margin-bottom:14px;
+    overflow-wrap:anywhere;
+}
+
+.document-card h2 { font-size:17px; }
+
+.pills {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:15px;
+}
+
+.pill {
+    background:#f1edff;
+    color:#6849c9;
+    padding:8px 12px;
+    border-radius:30px;
+    font-size:12px;
+    font-weight:800;
+}
+
+/* REEL FEED */
+
+.reel-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    flex-wrap:wrap;
+    gap:12px;
+    margin:32px 0 15px;
+}
+
+.section-heading {
+    font-size:25px;
+    margin:0 0 6px;
+}
+
+.section-description {
+    color:var(--muted);
+    line-height:1.6;
+    margin:0;
+}
+
+.player-label {
+    background:#eee9ff;
+    color:#6849c9;
+    padding:8px 12px;
+    border-radius:30px;
+    font-size:11px;
+    font-weight:900;
+}
+
+.player-layout {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:22px;
+}
+
+.player-hint {
+    width:170px;
+    color:#77738a;
+    font-size:12px;
+    line-height:1.7;
+}
+
+.player-hint strong {
+    display:block;
+    color:#6849c9;
+    font-size:14px;
+    margin-bottom:5px;
+}
+
+.reel-feed {
+    width:min(100%,490px);
+    height:min(790px,82svh);
+    min-height:600px;
+    overflow-y:auto;
+    scroll-snap-type:y mandatory;
+    border-radius:25px;
+    background:#171329;
+    box-shadow:0 20px 55px #33204a35;
+    scrollbar-width:none;
+}
+
+.reel-feed::-webkit-scrollbar { display:none; }
+
+.reel {
+    height:100%;
+    min-height:100%;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+    position:relative;
+    overflow:hidden;
+    color:white;
+    display:flex;
+    flex-direction:column;
+    padding:19px;
+    isolation:isolate;
+}
+
+.reel:nth-child(5n+1) {
+    background:linear-gradient(145deg,#20183f,#593a9a 65%,#a95a9b);
+}
+
+.reel:nth-child(5n+2) {
+    background:linear-gradient(145deg,#102c48,#216c91 65%,#43a9a7);
+}
+
+.reel:nth-child(5n+3) {
+    background:linear-gradient(145deg,#452044,#984b83 65%,#d98291);
+}
+
+.reel:nth-child(5n+4) {
+    background:linear-gradient(145deg,#153b3b,#247d70 65%,#82bd91);
+}
+
+.reel:nth-child(5n+5) {
+    background:linear-gradient(145deg,#30234f,#6950a8 65%,#9b83d2);
+}
+
+.reel-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:.7px;
+    flex-shrink:0;
+}
+
+.reel-number {
+    background:#ffffff25;
+    border:1px solid #ffffff40;
+    border-radius:30px;
+    padding:7px 11px;
+}
+
+.reel-progress {
+    height:4px;
+    background:#ffffff35;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:13px;
+    flex-shrink:0;
+}
+
+.reel-progress-fill {
+    height:100%;
+    width:0%;
+    background:white;
+    border-radius:20px;
+    transition:width .3s linear;
+}
+
+.reel-content {
+    flex:1;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:12px;
+    padding:13px 0;
+    overflow-y:auto;
+    scrollbar-width:none;
+}
+
+.reel-content::-webkit-scrollbar { display:none; }
+
+.reel-tag {
+    display:inline-flex;
+    align-self:flex-start;
+    background:#ffffff25;
+    border:1px solid #ffffff35;
+    border-radius:30px;
+    padding:7px 11px;
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:1px;
+}
+
+.reel h2 {
+    font-size:clamp(25px,5vw,36px);
+    line-height:1.12;
+    margin:0;
+}
+
+.reel-hook {
+    font-size:14px;
+    line-height:1.5;
+    color:#ffffffed;
+    margin:0;
+}
+
+/* VISUAL STAGE */
+
+.visual-stage {
+    min-height:245px;
+    max-height:360px;
+    position:relative;
+    overflow:hidden;
+    border-radius:20px;
+    background:linear-gradient(145deg,#fff,#e9e2ff);
+    color:#28203f;
+    padding:13px;
+    box-shadow:0 12px 30px #100b2830;
+}
+
+.visual-heading {
+    text-align:center;
+    font-size:13px;
+    font-weight:950;
+    color:#6544b2;
+    margin:3px 0 9px;
+}
+
+.visual-canvas {
+    width:100%;
+    height:220px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+}
+
+.visual-canvas svg {
+    width:100%;
+    height:100%;
+    overflow:visible;
+}
+
+.visual-caption {
+    text-align:center;
+    font-size:11px;
+    font-weight:800;
+    color:#655b79;
+    margin:7px 0 0;
+    line-height:1.4;
+}
+
+.visual-note {
+    text-align:center;
+    font-size:10px;
+    color:#8a8299;
+    margin:5px 0 0;
+}
+
+.visual-canvas text {
+    font-family:Inter,"Segoe UI",sans-serif;
+}
+
+.svg-node {
+    fill:#f1ebff;
+    stroke:#8a68d9;
+    stroke-width:2;
+}
+
+.svg-node-alt {
+    fill:#e4f8f5;
+    stroke:#3caa99;
+    stroke-width:2;
+}
+
+.svg-label {
+    fill:#392b58;
+    font-size:12px;
+    font-weight:800;
+}
+
+.svg-small {
+    fill:#6d6280;
+    font-size:10px;
+    font-weight:700;
+}
+
+.svg-arrow {
+    stroke:#8060cf;
+    stroke-width:2.5;
+    fill:none;
+    stroke-linecap:round;
+}
+
+.svg-highlight {
+    fill:#ffe6a8;
+    stroke:#dc9d32;
+    stroke-width:2;
+}
+
+.moving {
+    animation:moveParticle 2s ease-in-out infinite alternate;
+}
+
+.pulse {
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:svgPulse 1.8s ease-in-out infinite alternate;
+}
+
+.flow-dash {
+    stroke-dasharray:7 6;
+    animation:dashMove 1.5s linear infinite;
+}
+
+.float {
+    animation:floatUp 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes moveParticle {
+    from { transform:translateX(-7px); }
+    to { transform:translateX(12px); }
+}
+
+@keyframes svgPulse {
+    from { transform:scale(.94);opacity:.75; }
+    to { transform:scale(1.06);opacity:1; }
+}
+
+@keyframes dashMove {
+    to { stroke-dashoffset:-26; }
+}
+
+@keyframes sceneEnter {
+    from { opacity:0;transform:translateY(12px); }
+    to { opacity:1;transform:translateY(0); }
+}
+
+@keyframes floatUp {
+    from { transform:translateY(5px); }
+    to { transform:translateY(-7px); }
+}
+
+.scene-panel.active .visual-canvas {
+    animation:sceneEnter .45s ease both;
+}
+
+.caption-box {
+    min-height:65px;
+    background:#ffffff20;
+    border:1px solid #ffffff35;
+    border-radius:15px;
+    padding:12px 14px;
+    margin-top:10px;
+}
+
+.caption-label {
+    font-size:9px;
+    font-weight:950;
+    letter-spacing:1px;
+    color:#ffe6a5;
+    margin-bottom:6px;
+}
+
+.scene-caption {
+    font-size:14px;
+    line-height:1.5;
+    font-weight:750;
+    margin:0;
+}
+
+.scene-narration {
+    font-size:11px;
+    line-height:1.5;
+    color:#ffffffc9;
+    margin:9px 2px;
+}
+
+.scene-dots {
+    display:flex;
+    justify-content:center;
+    gap:5px;
+    margin-top:10px;
+}
+
+.scene-dot {
+    width:22px;
+    height:4px;
+    border-radius:10px;
+    background:#ffffff50;
+    transition:background .2s,width .2s;
+    cursor:pointer;
+}
+
+.scene-dot.active {
+    width:35px;
+    background:white;
+}
+
+.scene-controls {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    margin-top:10px;
+}
+
+.scene-button {
+    border:1px solid #ffffff55;
+    background:#ffffff22;
+    color:white;
+    border-radius:30px;
+    padding:9px 15px;
+    font-size:11px;
+}
+
+.scene-counter {
+    font-size:11px;
+    font-weight:850;
+    color:#ffffffd9;
+}
+
+.reel-bottom {
+    border-top:1px solid #ffffff40;
+    padding-top:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    color:#ffffffdc;
+    font-size:10px;
+    font-weight:850;
+    flex-shrink:0;
+}
+
+.reel-bottom span { overflow-wrap:anywhere; }
+
+.reel-details {
+    width:min(100%,490px);
+    margin:15px auto 0;
+}
+
+.reel-details details {
+    background:white;
+    border:1px solid #eeeafa;
+    border-radius:15px;
+    padding:14px;
+    margin-bottom:10px;
+}
+
+.reel-details summary {
+    cursor:pointer;
+    color:#6849c9;
+    font-weight:900;
+    font-size:13px;
+}
+
+.reel-details p {
+    color:#686276;
+    font-size:13px;
+    line-height:1.7;
+    white-space:pre-wrap;
+}
+
+.reel-controls {
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin:15px auto;
+}
+
+button {
+    border:0;
+    border-radius:12px;
+    padding:12px 17px;
+    font-weight:850;
+    cursor:pointer;
+    font-size:13px;
+}
+
+button:disabled {
+    opacity:.4;
+    cursor:not-allowed;
+}
+
+.primary {
+    background:var(--purple);
+    color:white;
+}
+
+.secondary {
+    background:#eee9fb;
+    color:#6849c9;
+}
+
+/* INFORMATION */
+
+.info-section { margin-top:42px; }
+
+.info-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px;
+    margin:18px 0;
+}
+
+.info-stat {
+    background:white;
+    border:1px solid #eeeafa;
+    border-radius:17px;
+    padding:17px;
+}
+
+.info-stat strong {
+    display:block;
+    font-size:27px;
+    color:var(--purple);
+}
+
+.info-stat span {
+    color:var(--muted);
+    font-size:12px;
+}
+
+.info-card h3 { margin-top:0; }
+
+.info-card p,.info-card li {
+    color:#686276;
+    font-size:14px;
+    line-height:1.7;
+}
+
+.info-card ul { padding-left:20px; }
+
+.source-label,.status-label,.warning-label {
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:800;
+    margin-top:7px;
+}
+
+.source-label {
+    background:#f2edff;
+    color:#6849c9;
+}
+
+.status-label {
+    background:#e7f8ee;
+    color:#24784b;
+}
+
+.warning-label {
+    background:#fff2df;
+    color:#a76513;
+}
+
+.warning-box {
+    background:#fff7e9;
+    border:1px solid #f3dfb7;
+    border-radius:15px;
+    padding:15px;
+    color:#81551c;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.upload-again {
+    display:inline-block;
+    margin:30px 0;
+    color:var(--purple);
+    font-weight:900;
+    text-decoration:none;
+}
+
+.empty-state {
+    background:white;
+    padding:22px;
+    border-radius:18px;
+    color:var(--muted);
+}
+
+@media(max-width:760px) {
+    .dashboard { padding:15px 10px 45px; }
+
+    .player-hint { display:none; }
+
+    .reel-feed {
+        width:100%;
+        height:calc(100svh - 155px);
+        min-height:570px;
+        border-radius:20px;
+    }
+
+    .reel { padding:16px; }
+
+    .visual-stage { min-height:220px; }
+
+    .reel h2 { font-size:29px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation-duration:.01ms!important;
+        transition-duration:.01ms!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="/" class="logo">areel.</a>
+    <span class="nav-tag">YOUR INTERACTIVE LEARNING SPACE</span>
+</nav>
+
+<main class="dashboard">
+
+<section class="welcome">
+    <div class="eyebrow">✦ YOUR STUDY SPACE</div>
+    <h1>Your PDF is <span class="gradient">reimagined!</span></h1>
+    <p class="subtitle">
+        Scroll through visual lessons made from your own study material.
+        Understand one concept at a time.
+    </p>
+</section>
+
+<section class="document-card">
+    <h2>📚 {{ document.filename|default(document.name|default('Your PDF')) }}</h2>
+    <p class="muted">
+        {{ document.total_pages|default(0) }} total pages ·
+        {{ document.readable_pages|default(document.pages|length) }}
+        readable pages
+    </p>
+    <div class="pills">
+        <span class="pill">🎬 Visual learning reels</span>
+        <span class="pill">🧠 Concept by concept</span>
+        <span class="pill">📄 PDF references</span>
+        <span class="pill">📝 Exam questions</span>
+    </div>
+</section>
+
+<section id="learning-section">
+    <div class="reel-heading">
+        <div>
+            <h2 class="section-heading">🎬 Your learning feed</h2>
+            <p class="section-description">
+                Explore animated visual explanations, one scene at a time.
+            </p>
+        </div>
+        <span class="player-label">SHORTS-STYLE LEARNING</span>
+    </div>
+
+    {% if document.reels %}
+    <div class="player-layout">
+        <div class="player-hint">
+            <strong>HOW TO LEARN</strong>
+            Watch the visual, read the caption, and move through each scene.
+            <br><br>
+            <strong>↓ NEXT REEL</strong>
+            Scroll down for the next concept.
+        </div>
+
+        <div class="reel-feed" id="reel-feed">
+            {% for reel in document.reels %}
+            {% set scenes = reel.scenes|default([], true) %}
+
+            <article class="reel" data-index="{{ loop.index0 }}">
+                <header class="reel-top">
+                    <span>AREEL ✦ YOUR PDF. REIMAGINED.</span>
+                    <span class="reel-number">
+                        {{ "%02d"|format(loop.index) }}
+                        / {{ "%02d"|format(document.reels|length) }}
+                    </span>
+                </header>
+
+                <div class="reel-progress">
+                    <div class="reel-progress-fill"></div>
+                </div>
+
+                <div class="reel-content">
+                    <span class="reel-tag">✨ CONCEPT {{ loop.index }}</span>
+                    <h2>{{ reel.title|default('Untitled concept') }}</h2>
+
+                    {% if reel.hook %}
+                    <p class="reel-hook">{{ reel.hook }}</p>
+                    {% endif %}
+
+                    {% if scenes %}
+                    <div class="scene-player">
+                        {% for scene in scenes %}
+                        <div class="scene-panel {% if loop.first %}active{% endif %}"
+                             data-scene="{{ loop.index0 }}"
+                             data-visual="{{ scene.visual_type|default(reel.visual_type|default('diagram')) }}"
+                             data-description="{{ scene.visual_description|default('')|e }}"
+                             data-caption="{{ scene.caption|default('')|e }}"
+                             data-narration="{{ scene.narration|default('')|e }}">
+
+                            <script type="application/json" class="visual-data">{{ scene.visual_data|default({}, true)|tojson }}</script>
+
+                            <div class="visual-stage">
+                                <h3 class="visual-heading">
+                                    {{ scene.caption|default('Explore this concept') }}
+                                </h3>
+                                <div class="visual-canvas"
+                                     role="img"
+                                     aria-label="Animated educational visual"></div>
+                                <p class="visual-caption">
+                                    {{ scene.visual_description|default('Visual explanation') }}
+                                </p>
+                                <p class="visual-note">✦ Animated concept visual</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <div class="scene-dots">
+                            {% for scene in scenes %}
+                            <span class="scene-dot {% if loop.first %}active{% endif %}"
+                                  role="button"
+                                  tabindex="0"
+                                  aria-label="Go to scene {{ loop.index }}"></span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="caption-box">
+                            <div class="caption-label">🎯 KEY TAKEAWAY</div>
+                            <p class="scene-caption">
+                                {{ scenes[0].caption|default(reel.hook|default(reel.title)) }}
+                            </p>
+                        </div>
+
+                        <p class="scene-narration" aria-live="polite">
+                            {{ scenes[0].narration|default('') }}
+                        </p>
+
+                        <div class="scene-controls">
+                            <button class="scene-button scene-prev" type="button">← Previous</button>
+                            <span class="scene-counter">1 / {{ scenes|length }}</span>
+                            <button class="scene-button scene-next" type="button">Next →</button>
+                        </div>
+                    </div>
+
+                    {% else %}
+                    <div class="visual-stage">
+                        <h3 class="visual-heading">Concept explanation</h3>
+                        <div class="visual-canvas fallback-canvas"
+                             data-description="{{ reel.explanation|default('')|e }}"
+                             data-caption="{{ reel.title|default('')|e }}"></div>
+                        <p class="visual-caption">
+                            {{ reel.explanation|default('No explanation generated.') }}
+                        </p>
+                        <p class="visual-note">✦ Concept visual</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <footer class="reel-bottom">
+                    <span>📄 PAGE {{ reel.source_pages|default([])|join(', ') }}</span>
+                    <span>{% if not loop.last %}↓ NEXT CONCEPT{% else %}END ✨{% endif %}</span>
+                </footer>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="reel-controls">
+        <button class="secondary" id="previous-button" disabled>↑ Previous Reel</button>
+        <button class="primary" id="next-button">Next Reel ↓</button>
+    </div>
+
+    <div class="reel-details">
+        <details>
+            <summary>📖 Read the complete explanations</summary>
+            {% for reel in document.reels %}
+            <div>
+                <h3>{{ loop.index }}. {{ reel.title }}</h3>
+                <p>{{ reel.explanation|default('') }}</p>
+
+                {% if reel.example %}
+                <p><strong>Example:</strong> {{ reel.example }}</p>
+                {% endif %}
+
+                {% if reel.memory_tip %}
+                <p><strong>Remember:</strong> {{ reel.memory_tip }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </details>
+    </div>
+
+    {% else %}
+    <div class="empty-state">No learning reels were generated for this PDF.</div>
+    {% endif %}
+</section>
+
+<section class="info-section" id="coverage-section">
+    <h2 class="section-heading">🧠 Content Coverage</h2>
+    <p class="section-description">Concepts identified from your uploaded PDF.</p>
+
+    <div class="warning-box">
+        A linked reel does not automatically prove that every detail
+        in a concept was taught. Review the source pages and flagged items.
+    </div>
+
+    <div class="info-grid">
+        <div class="info-stat">
+            <strong>{{ document.coverage_items|default([])|length }}</strong>
+            <span>Identified concepts</span>
+        </div>
+
+        <div class="info-stat">
+            <strong>{{ document.reels|default([])|length }}</strong>
+            <span>Generated reels</span>
+        </div>
+
+        <div class="info-stat">
+            <strong>{{ document.exam_questions|default([])|length }}</strong>
+            <span>Exam questions</span>
+        </div>
+
+        <div class="info-stat">
+            <strong>{{ document.failed_pages|default([])|length + document.unreadable_pages|default([])|length }}</strong>
+            <span>Pages needing attention</span>
+        </div>
+    </div>
+
+    {% for item in document.coverage_items|default([]) %}
+    {% set ns = namespace(found=false) %}
+
+    {% for reel in document.reels|default([]) %}
+        {% if reel.topic_id|default('') == item.id|default('') %}
+            {% set ns.found = true %}
+        {% endif %}
+    {% endfor %}
+
+    <article class="info-card">
+        <h3>{{ loop.index }}. {{ item.title }}</h3>
+
+        {% if ns.found %}
+        <span class="status-label">✓ Linked learning reel</span>
+        {% else %}
+        <span class="warning-label">⚠ No linked reel</span>
+        {% endif %}
+
+        <p>{{ item.exam_relevance|default('') }}</p>
+
+        {% if item.key_points %}
+        <strong>Important points</strong>
+        <ul>
+            {% for point in item.key_points %}
+            <li>{{ point }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <span class="source-label">
+            📄 PDF pages: {{ item.source_pages|default([])|join(', ') }}
+        </span>
+    </article>
+
+    {% else %}
+    <div class="empty-state">No concepts were identified.</div>
+    {% endfor %}
+
+    {% if document.coverage_report %}
+    <article class="info-card">
+        <h3>Coverage verification report</h3>
+
+        <p>
+            {{ document.coverage_report.summary|default('Review the concept links and flagged items above.') }}
+        </p>
+
+        {% if document.missing_topics %}
+        <span class="warning-label">
+            {{ document.missing_topics|length }} concepts need reel coverage
+        </span>
+        {% endif %}
+    </article>
+    {% endif %}
+</section>
+
+<section class="info-section" id="exam-section">
+    <h2 class="section-heading">📝 Exam Questions</h2>
+
+    {% for question in document.exam_questions|default([]) %}
+    <article class="info-card">
+        <h3>{{ loop.index }}. {{ question.question }}</h3>
+
+        <p>
+            Category:
+            <strong>{{ question.question_type|default('Question') }}</strong>
+        </p>
+
+        <span class="source-label">
+            📄 Pages: {{ question.source_pages|default([])|join(', ') }}
+        </span>
+
+        {% if question.activity %}
+        <p><strong>Practice activity:</strong> {{ question.activity }}</p>
+        {% endif %}
+    </article>
+
+    {% else %}
+    <div class="empty-state">No exam questions were identified.</div>
+    {% endfor %}
+</section>
+
+<section class="info-section" id="review-section">
+    <h2 class="section-heading">⚠️ Needs Review</h2>
+
+    {% if document.failed_pages|default([]) %}
+    <article class="info-card">
+        <h3>Pages that failed AI processing</h3>
+        <p>{{ document.failed_pages|join(', ') }}</p>
+    </article>
+    {% endif %}
+
+    {% if document.unreadable_pages|default([]) %}
+    <article class="info-card">
+        <h3>Pages without extracted text</h3>
+        <p>{{ document.unreadable_pages|join(', ') }}</p>
+    </article>
+    {% endif %}
+
+    {% for item in document.unclear_content|default([]) %}
+    <article class="info-card">
+        <h3>Unclear content</h3>
+        <p>{{ item.description|default('') }}</p>
+
+        <span class="source-label">
+            Pages: {{ item.source_pages|default([])|join(', ') }}
+        </span>
+    </article>
+    {% endfor %}
+
+    {% for issue in document.pass1_validation_issues|default([]) %}
+    <article class="info-card">
+        <h3>Content extraction validation issue</h3>
+        <p>{{ issue }}</p>
+    </article>
+    {% endfor %}
+
+    {% for issue in document.pass2_validation_issues|default([]) %}
+    <article class="info-card">
+        <h3>Learning content validation issue</h3>
+        <p>{{ issue }}</p>
+    </article>
+    {% endfor %}
+
+    {% if document.failed_pass1|default([]) or document.failed_pass2|default([]) %}
+    <article class="info-card">
+        <h3>Processing batches requiring attention</h3>
+
+        {% if document.failed_pass1 %}
+        <p>Extraction failures: {{ document.failed_pass1|length }}</p>
+        {% endif %}
+
+        {% if document.failed_pass2 %}
+        <p>Reel-generation failures: {{ document.failed_pass2|length }}</p>
+        {% endif %}
+    </article>
+    {% endif %}
+
+    {% if not document.failed_pages|default([]) and not document.unreadable_pages|default([]) and not document.unclear_content|default([]) and not document.pass1_validation_issues|default([]) and not document.pass2_validation_issues|default([]) and not document.failed_pass1|default([]) and not document.failed_pass2|default([]) %}
+    <div class="empty-state">No processing issues were reported.</div>
+    {% endif %}
+</section>
+
+<a href="/" class="upload-again">← Upload another PDF</a>
+
+</main>
+
+<script>
+"use strict";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function svgElement(tag, attrs = {}, text = null) {
+    const el = document.createElementNS(SVG_NS, tag);
+
+    Object.entries(attrs).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+            el.setAttribute(key, String(value));
+        }
+    });
+
+    if (text !== null) el.textContent = String(text);
+    return el;
+}
+
+function makeSvg() {
+    return svgElement("svg", {
+        viewBox:"0 0 360 220",
+        role:"img",
+        "aria-hidden":"true"
+    });
+}
+
+function addText(svg,x,y,value,className="svg-label",anchor="middle") {
+    const el = svgElement("text", {
+        x,y,
+        "text-anchor":anchor,
+        class:className
+    },String(value || ""));
+
+    svg.appendChild(el);
+    return el;
+}
+
+function wrapText(value,maxLength=24,maxLines=2) {
+    const words = String(value || "").split(/\s+/);
+    const lines = [];
+    let line = "";
+
+    words.forEach(word => {
+        const candidate = line ? line + " " + word : word;
+
+        if (candidate.length > maxLength && line) {
+            lines.push(line);
+            line = word;
+        } else {
+            line = candidate;
+        }
+    });
+
+    if (line) lines.push(line);
+
+    return lines.slice(0,maxLines);
+}
+
+function addWrappedText(svg,x,y,value,options={}) {
+    const lines = wrapText(
+        value,
+        options.maxLength || 22,
+        options.maxLines || 2
+    );
+
+    lines.forEach((line,index) => {
+        addText(
+            svg,
+            x,
+            y + index * (options.lineHeight || 15),
+            line,
+            options.className || "svg-label",
+            options.anchor || "middle"
+        );
+    });
+}
+
+function addArrow(svg,x1,y1,x2,y2) {
+    const angle = Math.atan2(y2-y1,x2-x1);
+    const size = 8;
+
+    svg.appendChild(svgElement("line", {
+        x1,y1,x2,y2,
+        class:"svg-arrow flow-dash"
+    }));
+
+    const points = [
+        [x2,y2],
+        [
+            x2-size*Math.cos(angle-.5),
+            y2-size*Math.sin(angle-.5)
+        ],
+        [
+            x2-size*Math.cos(angle+.5),
+            y2-size*Math.sin(angle+.5)
+        ]
+    ].map(p => p.join(",")).join(" ");
+
+    svg.appendChild(svgElement("polygon", {
+        points,
+        fill:"#8060cf"
+    }));
+}
+
+function safeArray(value) {
+    return Array.isArray(value) ? value : [];
+}
+
+function getLabel(item) {
+    if (typeof item === "string") return item;
+
+    if (!item || typeof item !== "object") return "";
+
+    return item.label ||
+        item.title ||
+        item.name ||
+        item.text ||
+        item.description ||
+        "";
+}
+
+function drawCard(svg,x,y,width,height,label,index=0) {
+    svg.appendChild(svgElement("rect", {
+        x,y,width,height,
+        rx:13,
+        class:index%2 ? "svg-node-alt pulse" : "svg-node pulse"
+    }));
+
+    addWrappedText(
+        svg,
+        x+width/2,
+        y+height/2-5,
+        label,
+        {maxLength:17,maxLines:3,lineHeight:14}
+    );
+}
+
+/* COMPARISON VISUAL */
+
+function renderComparison(svg,items) {
+    const list = safeArray(items);
+
+    if (list.length < 2) return false;
+
+    const left = list[0];
+    const right = list[1];
+
+    drawCard(svg,12,12,160,43,getLabel(left) || "First concept",0);
+    drawCard(svg,188,12,160,43,getLabel(right) || "Second concept",1);
+
+    addText(svg,180,38,"VS","svg-small");
+
+    function drawList(values,x,y) {
+        safeArray(values).slice(0,4).forEach((item,index) => {
+            const label = getLabel(item);
+            const cy = y+index*35;
+
+            svg.appendChild(svgElement("circle", {
+                cx:x,cy:cy-4,r:5,
+                class:"svg-highlight"
+            }));
+
+            addWrappedText(
+                svg,
+                x+12,
+                cy,
+                label,
+                {maxLength:18,maxLines:2,anchor:"start"}
+            );
+        });
+    }
+
+    drawList(left.items || left.points || left.details,25,82);
+    drawList(right.items || right.points || right.details,201,82);
+
+    return true;
+}
+
+/* ITEMS / CONCEPT CARDS */
+
+function renderItems(svg,items) {
+    const list = safeArray(items).slice(0,6);
+
+    if (!list.length) return false;
+
+    const columns = list.length>3 ? 3 : list.length;
+    const rows = Math.ceil(list.length/columns);
+    const cellWidth = 320/columns;
+    const cellHeight = 160/rows;
+
+    list.forEach((item,index) => {
+        const row = Math.floor(index/columns);
+        const column = index%columns;
+
+        drawCard(
+            svg,
+            20+column*cellWidth,
+            25+row*cellHeight,
+            cellWidth-10,
+            cellHeight-12,
+            getLabel(item) || `Item ${index+1}`,
+            index
+        );
+    });
+
+    return true;
+}
+
+/* CONNECTED DIAGRAM */
+
+function renderNodes(svg,data) {
+    const nodes = safeArray(data.nodes).slice(0,8);
+    const connections = safeArray(data.connections);
+
+    if (!nodes.length) return false;
+
+    const positions = nodes.map((node,index) => {
+        const angle = Math.PI*2*index/nodes.length-Math.PI/2;
+
+        return {
+            x:180+Math.cos(angle)*105,
+            y:110+Math.sin(angle)*72
+        };
+    });
+
+    let connected = false;
+
+    connections.forEach(connection => {
+        if (!connection || typeof connection !== "object") return;
+
+        const from = nodes.findIndex(node =>
+            node.id === connection.from ||
+            getLabel(node) === connection.from
+        );
+
+        const to = nodes.findIndex(node =>
+            node.id === connection.to ||
+            getLabel(node) === connection.to
+        );
+
+        if (from<0 || to<0 || from===to) return;
+
+        addArrow(
+            svg,
+            positions[from].x,
+            positions[from].y,
+            positions[to].x,
+            positions[to].y
+        );
+
+        connected = true;
+    });
+
+    if (!connected && nodes.length>1) {
+        for (let i=0;i<nodes.length-1;i++) {
+            addArrow(
+                svg,
+                positions[i].x,
+                positions[i].y,
+                positions[i+1].x,
+                positions[i+1].y
+            );
+        }
+    }
+
+    nodes.forEach((node,index) => {
+        const point = positions[index];
+
+        drawCard(
+            svg,
+            point.x-45,
+            point.y-20,
+            90,
+            40,
+            getLabel(node) || `Node ${index+1}`,
+            index
+        );
+    });
+
+    return true;
+}
+
+/* FLOWCHART / PROCESS */
+
+function renderSteps(svg,steps) {
+    const list = safeArray(steps).slice(0,5);
+
+    if (!list.length) return false;
+
+    const gap = 320/list.length;
+
+    addText(svg,180,25,"HOW IT WORKS","svg-small");
+
+    list.forEach((step,index) => {
+        const width = Math.min(82,gap-8);
+        const x = 20+index*gap;
+
+        drawCard(
+            svg,
+            x,
+            75,
+            width,
+            75,
+            getLabel(step) || `Step ${index+1}`,
+            index
+        );
+
+        addText(svg,x+width/2,65,`STEP ${index+1}`,"svg-small");
+
+        if (index<list.length-1) {
+            addArrow(svg,x+width+2,112,x+gap-3,112);
+        }
+    });
+
+    return true;
+}
+
+/* FORMULA */
+
+function renderEquation(svg,equation) {
+    const value = typeof equation === "string"
+        ? equation
+        : getLabel(equation);
+
+    if (!value) return false;
+
+    svg.appendChild(svgElement("rect", {
+        x:15,y:55,
+        width:330,height:110,
+        rx:18,
+        class:"svg-node"
+    }));
+
+    addText(svg,180,82,"IMPORTANT FORMULA","svg-small");
+
+    addWrappedText(
+        svg,
+        180,
+        119,
+        value,
+        {maxLength:30,maxLines:2,lineHeight:22}
+    );
+
+    return true;
+}
+
+/* CODE */
+
+function renderCode(svg,code) {
+    const value = typeof code === "string"
+        ? code
+        : safeArray(code).join("\n");
+
+    if (!value) return false;
+
+    svg.appendChild(svgElement("rect", {
+        x:12,y:12,
+        width:336,height:196,
+        rx:14,
+        fill:"#242036"
+    }));
+
+    svg.appendChild(svgElement("circle", {
+        cx:28,cy:28,r:5,fill:"#ff8585"
+    }));
+
+    svg.appendChild(svgElement("circle", {
+        cx:45,cy:28,r:5,fill:"#ffd36e"
+    }));
+
+    svg.appendChild(svgElement("circle", {
+        cx:62,cy:28,r:5,fill:"#7cdaa5"
+    }));
+
+    addText(svg,180,49,"CODE EXAMPLE","svg-small");
+
+    value.split("\n").slice(0,7).forEach((line,index) => {
+        svg.appendChild(svgElement("text", {
+            x:24,
+            y:75+index*19,
+            "text-anchor":"start",
+            fill:"#c8f5d2",
+            "font-size":"10",
+            "font-weight":"700"
+        },line.slice(0,47)));
+    });
+
+    return true;
+}
+
+/* GRAPH */
+
+function renderGraph(svg,points) {
+    const values = safeArray(points).map(point => ({
+        x:Number(point.x),
+        y:Number(point.y)
+    })).filter(point =>
+        Number.isFinite(point.x) && Number.isFinite(point.y)
+    );
+
+    if (values.length<2) return false;
+
+    const minX = Math.min(...values.map(p=>p.x));
+    const maxX = Math.max(...values.map(p=>p.x));
+    const minY = Math.min(...values.map(p=>p.y));
+    const maxY = Math.max(...values.map(p=>p.y));
+
+    const rangeX = maxX-minX || 1;
+    const rangeY = maxY-minY || 1;
+
+    const plotted = values.map(point => ({
+        x:55+((point.x-minX)/rangeX)*255,
+        y:175-((point.y-minY)/rangeY)*135
+    }));
+
+    svg.appendChild(svgElement("line", {
+        x1:45,y1:180,x2:325,y2:180,
+        class:"svg-arrow"
+    }));
+
+    svg.appendChild(svgElement("line", {
+        x1:55,y1:190,x2:55,y2:20,
+        class:"svg-arrow"
+    }));
+
+    const path = plotted.map((point,index) =>
+        `${index===0?"M":"L"} ${point.x} ${point.y}`
+    ).join(" ");
+
+    svg.appendChild(svgElement("path", {
+        d:path,
+        fill:"none",
+        stroke:"#8059ed",
+        "stroke-width":4,
+        "stroke-linecap":"round",
+        class:"flow-dash"
+    }));
+
+    plotted.forEach(point => {
+        svg.appendChild(svgElement("circle", {
+            cx:point.x,
+            cy:point.y,
+            r:6,
+            class:"svg-highlight pulse"
+        }));
+    });
+
+    return true;
+}
+
+/* BULLET VISUAL */
+
+function renderBullets(svg,bullets) {
+    const list = safeArray(bullets).slice(0,5);
+
+    if (!list.length) return false;
+
+    list.forEach((bullet,index) => {
+        const y = 35+index*36;
+
+        svg.appendChild(svgElement("circle", {
+            cx:35,
+            cy:y-4,
+            r:7,
+            class:"svg-highlight pulse"
+        }));
+
+        addWrappedText(
+            svg,
+            55,
+            y,
+            getLabel(bullet),
+            {maxLength:38,maxLines:1,anchor:"start"}
+        );
+    });
+
+    return true;
+}
+
+/* TEXT FALLBACK */
+
+function renderStory(svg,description,caption) {
+    const title = String(caption || "Explore this concept").trim();
+    const explanation = String(description || "").trim();
+
+    svg.appendChild(svgElement("circle", {
+        cx:180,cy:105,r:68,
+        fill:"#eee6ff",
+        stroke:"#9b7be4",
+        "stroke-width":3,
+        class:"pulse"
+    }));
+
+    svg.appendChild(svgElement("circle", {
+        cx:180,cy:105,r:52,
+        fill:"#ffffff",
+        opacity:".8"
+    }));
+
+    addWrappedText(
+        svg,
+        180,
+        99,
+        title,
+        {maxLength:19,maxLines:3,lineHeight:16}
+    );
+
+    if (explanation) {
+        addWrappedText(
+            svg,
+            180,
+            195,
+            explanation,
+            {maxLength:48,maxLines:1,className:"svg-small"}
+        );
+    }
+
+    return true;
+}
+
+/* MAIN VISUAL ROUTER */
+
+function renderVisual(svg,data,type,description,caption) {
+    data = data && typeof data==="object" ? data : {};
+
+    const visualType = String(type || "diagram").toLowerCase();
+
+    if (visualType==="comparison" &&
+        renderComparison(svg,data.items)) return;
+
+    if (visualType==="formula" &&
+        renderEquation(svg,data.equation || description)) return;
+
+    if (visualType==="code" &&
+        renderCode(svg,data.code || description)) return;
+
+    if (visualType==="graph" &&
+        renderGraph(svg,data.graph_points || data.points)) return;
+
+    if (
+        visualType==="flowchart" ||
+        visualType==="process" ||
+        visualType==="timeline"
+    ) {
+        if (renderSteps(svg,data.steps)) return;
+    }
+
+    if (data.nodes && renderNodes(svg,data)) return;
+    if (data.equation && renderEquation(svg,data.equation)) return;
+    if (data.code && renderCode(svg,data.code)) return;
+    if (data.graph_points && renderGraph(svg,data.graph_points)) return;
+    if (data.points && renderGraph(svg,data.points)) return;
+    if (data.steps && renderSteps(svg,data.steps)) return;
+    if (data.items && renderItems(svg,data.items)) return;
+    if (data.bullets && renderBullets(svg,data.bullets)) return;
+
+    renderStory(svg,description,caption);
+}
+
+/* READ VISUAL DATA */
+
+function readVisualData(panel) {
+    const script = panel.querySelector(".visual-data");
+
+    if (!script) return {};
+
+    try {
+        return JSON.parse(script.textContent || "{}");
+    } catch (error) {
+        console.warn("Invalid visual data:",error);
+        return {};
+    }
+}
+
+function renderScene(panel) {
+    const canvas = panel.querySelector(".visual-canvas");
+
+    if (!canvas) return;
+
+    const svg = makeSvg();
+
+    renderVisual(
+        svg,
+        readVisualData(panel),
+        panel.dataset.visual,
+        panel.dataset.description,
+        panel.dataset.caption
+    );
+
+    canvas.replaceChildren(svg);
+}
+
+/* SCENE NAVIGATION */
+
+document.querySelectorAll(".scene-player").forEach(player => {
+    const panels = [...player.querySelectorAll(".scene-panel")];
+    const dots = [...player.querySelectorAll(".scene-dot")];
+
+    const caption = player.querySelector(".scene-caption");
+    const narration = player.querySelector(".scene-narration");
+    const counter = player.querySelector(".scene-counter");
+
+    const reel = player.closest(".reel");
+    const progress = reel?.querySelector(".reel-progress-fill");
+
+    const prev = player.querySelector(".scene-prev");
+    const next = player.querySelector(".scene-next");
+
+    let current = 0;
+
+    panels.forEach(renderScene);
+
+    function showScene(index) {
+        if (index<0 || index>=panels.length) return;
+
+        current = index;
+
+        panels.forEach((panel,i) => {
+            panel.style.display = i===index ? "block" : "none";
+            panel.classList.toggle("active",i===index);
+        });
+
+        dots.forEach((dot,i) => {
+            dot.classList.toggle("active",i===index);
+        });
+
+        const active = panels[index];
+
+        caption.textContent = active.dataset.caption || "";
+        narration.textContent = active.dataset.narration || "";
+        counter.textContent = `${index+1} / ${panels.length}`;
+
+        if (progress) {
+            progress.style.width =
+                `${((index+1)/panels.length)*100}%`;
+        }
+
+        prev.disabled = index===0;
+        next.disabled = index===panels.length-1;
+    }
+
+    prev.addEventListener("click",() => showScene(current-1));
+    next.addEventListener("click",() => showScene(current+1));
+
+    dots.forEach((dot,index) => {
+        dot.addEventListener("click",() => showScene(index));
+
+        dot.addEventListener("keydown",event => {
+            if (event.key==="Enter" || event.key===" ") {
+                event.preventDefault();
+                showScene(index);
+            }
+        });
+    });
+
+    showScene(0);
+});
+
+/* REEL NAVIGATION */
+
+const feed = document.getElementById("reel-feed");
+
+if (feed) {
+    const reels = [...feed.querySelectorAll(".reel")];
+
+    const previous = document.getElementById("previous-button");
+    const next = document.getElementById("next-button");
+
+    let current = 0;
+
+    function updateReel(index) {
+        current = index;
+
+        previous.disabled = index===0;
+        next.disabled = index===reels.length-1;
+
+        next.textContent = index===reels.length-1
+            ? "End of reels"
+            : "Next Reel ↓";
+    }
+
+    function goToReel(index) {
+        if (index<0 || index>=reels.length) return;
+
+        reels[index].scrollIntoView({
+            behavior:"smooth",
+            block:"start"
+        });
+
+        updateReel(index);
+    }
+
+    previous.addEventListener("click",() => goToReel(current-1));
+    next.addEventListener("click",() => goToReel(current+1));
+
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    updateReel(Number(entry.target.dataset.index));
+                }
+            });
+        },{
+            root:feed,
+            threshold:.65
+        });
+
+        reels.forEach(reel => observer.observe(reel));
+    }
+}
+
+/* FALLBACK REELS */
+
+document.querySelectorAll(".fallback-canvas").forEach(canvas => {
+    const svg = makeSvg();
+
+    renderStory(
+        svg,
+        canvas.dataset.description,
+        canvas.dataset.caption
+    );
+
+    canvas.replaceChildren(svg);
+});
+</script>
+
+</body>
+</html>

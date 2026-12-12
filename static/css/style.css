@@ -1,0 +1,346 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --purple: #8B75FF;
+    --pink: #FF83B7;
+    --yellow: #FFC857;
+    --mint: #63DCC5;
+    --dark: #29243F;
+    --muted: #858096;
+    --background: #FFF8F2;
+    --white: #FFFFFF;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    background:
+        radial-gradient(circle at 8% 12%, #FFE0EF 0, transparent 28%),
+        radial-gradient(circle at 92% 20%, #E5DEFF 0, transparent 30%),
+        radial-gradient(circle at 70% 90%, #D9F8EF 0, transparent 28%),
+        var(--background);
+    min-height: 100vh;
+}
+
+.navbar {
+    height: 85px;
+    padding: 0 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-family: 'Outfit', sans-serif;
+    font-size: 35px;
+    font-weight: 800;
+    color: var(--dark);
+    text-decoration: none;
+    letter-spacing: -2px;
+}
+
+.logo span:first-child {
+    color: var(--purple);
+}
+
+.logo-dot {
+    color: var(--pink);
+}
+
+.nav-tag {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+.hero {
+    max-width: 1200px;
+    min-height: 690px;
+    margin: auto;
+    padding: 65px 8%;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 45px;
+}
+
+.eyebrow {
+    display: inline-block;
+    background: #EEE9FF;
+    color: #7655ED;
+    border-radius: 30px;
+    padding: 10px 17px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    margin-bottom: 25px;
+}
+
+.sparkle {
+    margin-right: 7px;
+}
+
+h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(45px, 5vw, 69px);
+    line-height: 1.08;
+    letter-spacing: -2.5px;
+    font-weight: 800;
+}
+
+.gradient-text {
+    background: linear-gradient(90deg, #8B75FF, #FF83B7, #FFB84D);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero-description {
+    max-width: 470px;
+    margin: 23px 0 30px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.upload-card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #F0E7F5;
+    border-radius: 25px;
+    padding: 28px;
+    max-width: 480px;
+    box-shadow: 0 18px 55px rgba(80, 57, 130, 0.10);
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.upload-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 60px rgba(80, 57, 130, 0.15);
+}
+
+.upload-icon {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.upload-card h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 21px;
+}
+
+.upload-card > p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 8px 0 22px;
+}
+
+.file-label {
+    display: block;
+    background: #F4F0FF;
+    border: 2px dashed #BBAAFF;
+    border-radius: 13px;
+    padding: 17px;
+    text-align: center;
+    color: #7655ED;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.file-label:hover {
+    background: #EAE3FF;
+    border-color: #8B75FF;
+}
+
+.file-label input {
+    display: none;
+}
+
+.file-name {
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    margin: 12px 0;
+}
+
+.upload-button {
+    width: 100%;
+    border: none;
+    border-radius: 13px;
+    padding: 16px;
+    background: linear-gradient(100deg, #8B75FF, #FF83B7);
+    color: white;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(139, 117, 255, 0.25);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.upload-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(139, 117, 255, 0.35);
+}
+
+.upload-button span {
+    margin-left: 8px;
+}
+
+.error-message {
+    background: #FFF0F1;
+    color: #C43E54;
+    padding: 13px 16px;
+    border-radius: 12px;
+    margin-top: 15px;
+    max-width: 480px;
+    font-size: 13px;
+}
+
+.features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 27px;
+}
+
+.features div {
+    font-size: 15px;
+}
+
+.features span {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+.hero-decoration {
+    height: 440px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.book-illustration {
+    width: 220px;
+    height: 220px;
+    border-radius: 55px;
+    background: linear-gradient(145deg, #E9E0FF, #FFDDEB, #FFF0C9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 105px;
+    transform: rotate(-9deg);
+    box-shadow: 0 30px 70px rgba(139, 117, 255, 0.20);
+    z-index: 2;
+}
+
+.orbit {
+    position: absolute;
+    border: 1px solid #DCD0FF;
+    border-radius: 50%;
+    width: 350px;
+    height: 350px;
+}
+
+.orbit-two {
+    width: 430px;
+    height: 430px;
+    border-color: #F5D9E7;
+}
+
+.floating-card {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    padding: 14px 18px;
+    border-radius: 16px;
+    box-shadow: 0 12px 35px rgba(40, 30, 80, 0.12);
+}
+
+.floating-card > span {
+    font-size: 25px;
+}
+
+.floating-card strong,
+.floating-card small {
+    display: block;
+}
+
+.floating-card strong {
+    font-size: 13px;
+}
+
+.floating-card small {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.card-one {
+    top: 45px;
+    right: -5px;
+}
+
+.card-two {
+    bottom: 45px;
+    left: -5px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media (max-width: 850px) {
+    .hero {
+        grid-template-columns: 1fr;
+        padding-top: 35px;
+    }
+
+    .hero-decoration {
+        height: 350px;
+    }
+
+    .navbar {
+        padding: 0 6%;
+    }
+}
+
+@media (max-width: 500px) {
+    .nav-tag {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .hero {
+        padding: 25px 6%;
+    }
+
+    .upload-card {
+        padding: 20px;
+    }
+
+    .hero-decoration {
+        transform: scale(0.8);
+        margin: -25px 0;
+    }
+
+    .features {
+        gap: 12px;
+    }
+}

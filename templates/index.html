@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AREEL — Your PDF. Reimagined.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .recent-docs { margin: 22px 0 0; }
+        .recent-title {
+            font-size: 11px; font-weight: 800; letter-spacing: 1.4px;
+            color: #8b86a3; text-transform: uppercase; margin: 0 0 10px;
+        }
+        .recent-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .recent-list a {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 9px 14px; border-radius: 999px;
+            background: #ffffff; border: 1px solid #e6e0f7;
+            color: #4b3f7a; font-size: 12.5px; font-weight: 700;
+            text-decoration: none; max-width: 100%;
+        }
+        .recent-list a span { color: #9b93b8; font-weight: 600; }
+        .recent-list a:hover { border-color: #c9bcf0; }
+        .error-message {
+            background: #fff1f3; border: 1px solid #ffd0d8;
+            color: #a8324a; border-radius: 14px;
+            padding: 12px 16px; margin: 14px 0; font-size: 13.5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="logo">a<span>reel</span><span class="logo-dot">.</span></a>
+        <span class="nav-tag">YOUR PDF. REIMAGINED.</span>
+    </nav>
+
+    <main class="hero">
+        <div class="hero-content">
+            <div class="eyebrow">
+                <span class="sparkle">✦</span> THE FUTURE OF STUDYING
+            </div>
+
+            <h1>Your notes.<br>
+                <span class="gradient-text">A whole new vibe.</span>
+            </h1>
+
+            <p class="hero-description">
+                Upload your study PDF. Turn boring pages into bite-sized
+                learning reels, an AI study buddy and fun quizzes.
+            </p>
+
+            <section class="upload-card">
+                <div class="upload-icon">📚</div>
+                <h2>Drop your study material here</h2>
+                <p>PDF files only · Maximum size 15 MB</p>
+
+                <form action="/upload" method="POST" enctype="multipart/form-data">
+                    <label for="pdf" class="file-label">
+                        <span>Choose your PDF</span>
+                        <input type="file" id="pdf" name="pdf"
+                               accept=".pdf,application/pdf" required>
+                    </label>
+
+                    <p id="file-name" class="file-name">No file selected</p>
+
+                    <button type="submit" class="upload-button">
+                        Transform my PDF <span>→</span>
+                    </button>
+                </form>
+            </section>
+
+            {% for message in messages %}
+            <div class="error-message">{{ message }}</div>
+            {% endfor %}
+
+            {% if documents %}
+            <div class="recent-docs">
+                <p class="recent-title">Recent PDFs</p>
+                <div class="recent-list">
+                    {% for item in documents %}
+                    <a href="/watch/{{ item.id }}">
+                        {{ item.filename }}
+                        <span>{{ item.reel_count }} reels</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+
+            <div class="features">
+                <div>🎬 <span>Learning reels</span></div>
+                <div>🤖 <span>AI study buddy</span></div>
+                <div>🧠 <span>Smart quizzes</span></div>
+            </div>
+        </div>
+
+        <div class="hero-decoration">
+            <div class="floating-card card-one">
+                <span>💡</span>
+                <div><strong>Understand</strong><small>Not just memorize</small></div>
+            </div>
+            <div class="floating-card card-two">
+                <span>🎯</span>
+                <div><strong>Your pace</strong><small>Your learning journey</small></div>
+            </div>
+            <div class="book-illustration">📖</div>
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+        </div>
+    </main>
+
+    <footer>Made for students, powered by curiosity. ✨</footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
