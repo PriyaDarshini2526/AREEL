@@ -48,6 +48,60 @@ def render_page(doc_id):
     return response.status_code, response.get_data(as_text=True)
 
 
+def pick_doc_with_reels(preferred):
+    """The default doc's cached MP4s may be invalidated by a STYLE_VERSION
+    bump; fall back to any stored document that currently has ready reels."""
+    import store
+
+    candidates = [preferred] + [doc["id"] for doc in store.list_documents(20)]
+    seen = set()
+    for candidate in candidates:
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        status, html = render_page(candidate)
+        if status == 200 and '<video class="reel-video"' in html:
+            return candidate, status, html
+
+    # No stored document has a currently-valid render (e.g. right after a
+    # STYLE_VERSION bump): synthesize one in a temp store with a dummy MP4.
+    import config
+    import store
+    from tests.fixture_reel import FIXTURE_REEL
+
+    tmp = tempfile.mkdtemp(prefix="areel-fs-test-")
+    config.DOCUMENT_DIR = os.path.join(tmp, "documents")
+    config.MEDIA_DIR = os.path.join(tmp, "media")
+    os.makedirs(config.DOCUMENT_DIR, exist_ok=True)
+
+    doc_id = "fs0123456789abcd"
+    reel = dict(FIXTURE_REEL)
+    reel["id"] = "fixture-reel-1"
+    document = {
+        "id": doc_id,
+        "filename": "fixture.pdf",
+        "created_at": "test",
+        "total_pages": 3,
+        "readable_pages": 3,
+        "unreadable_pages": [],
+        "reels": [reel],
+        "coverage": {},
+        "pipeline": {"name": "video"},
+    }
+    store.save_document(document)
+    paths = store.reel_paths(doc_id, reel)
+    with open(paths["video"], "wb") as handle:
+        # Must exceed the 4096-byte readiness floor used by store.media_ready.
+        handle.write(b"\x00" * 8192)
+    store.write_json(paths["meta"], {
+        "duration": 12.0,
+        "has_audio": True,
+        "scene_durations": [2.0] * len(reel["beats"]),
+    })
+    status, html = render_page(doc_id)
+    return doc_id, status, html
+
+
 # ----------------------------------------------------------------- part 1 --
 
 def test_markup(html, doc_id):
@@ -61,7 +115,9 @@ def test_markup(html, doc_id):
     check("every video sits inside a 9:16 stage", stages == videos, f"stages={stages} videos={videos}")
     check("every rendered reel has a fullscreen button", buttons == videos, f"buttons={buttons} videos={videos}")
 
-    check("button uses the ⛶ glyph", html.count(">⛶</button>") == buttons)
+    check("button carries enter/exit SVG icons",
+          html.count('class="icon-enter"') == buttons and html.count('class="icon-exit"') == buttons)
+    check("every rendered reel has a play/pause button", html.count('class="js-playpause"') == videos)
     check("accessible label starts as 'Enter fullscreen'",
           html.count('aria-label="Enter fullscreen"') == buttons)
     check("button exposes pressed state", html.count('aria-pressed="false"') == buttons)
@@ -87,27 +143,29 @@ def test_markup(html, doc_id):
 
 def test_css(html):
     print("\n[2] fullscreen css")
+    compact = re.sub(r"\s+", "", html)
 
-    check("base stage rule exists", ".reel-stage{\n  position:absolute;\n  inset:0;\n}" in html)
-    check("expanded mode targets the player container", "body.fs-mode .feed{" in html)
-    check("expanded feed is pinned to the viewport", "position:fixed;" in html)
+    check("base stage rule exists", ".reel-stage{position:absolute;inset:0;}" in compact)
+    check("expanded mode targets the player container", "body.fs-mode.feed{" in compact)
+    check("expanded feed is pinned to the viewport", "position:fixed;" in compact)
     check("stage is sized 9:16 from the viewport",
-          "width:min(100vw, calc(100vh * 9 / 16))" in html
-          and "height:min(100vh, calc(100vw * 16 / 9))" in html)
-    check("dynamic viewport units are handled", "@supports (height:100dvh)" in html)
-    check("reel centres the stage", "body.fs-mode .reel{\n  display:flex;\n  align-items:center;\n  justify-content:center;" in html)
-    check("page scroll locked while expanded", "body.fs-mode{overflow:hidden;}" in html)
+          "width:min(100vw,calc(100vh*9/16))" in compact
+          and "height:min(100vh,calc(100vw*16/9))" in compact)
+    check("dynamic viewport units are handled", "@supports(height:100dvh)" in compact)
+    check("reel centres the stage", "body.fs-mode.reel{display:flex;align-items:center;justify-content:center;" in compact)
+    check("page scroll locked while expanded", "body.fs-mode{overflow:hidden;}" in compact)
     check("video is never stretched",
-          "object-fit:cover;" in html and "object-fit:fill" not in html)
+          "object-fit:cover;" in compact and "object-fit:fill" not in compact)
+    check("scene dots exist for beats", 'class="scene-dot' in html or 'scene-dot ' in html)
 
 
 def test_script(html):
     print("\n[3] fullscreen script")
 
-    check("enter function defined", "function enterFullscreen()" in html)
-    check("exit function defined", "function exitFullscreen()" in html)
-    check("native API requested on the feed container",
-          "feed.requestFullscreen ||" in html)
+    check("enter function defined", "function enterFullscreen(" in html)
+    check("exit function defined", "function exitFullscreen(" in html)
+    check("native API requested on the active slide",
+          "target.requestFullscreen ||" in html)
     check("vendor prefixes handled", "webkitRequestFullscreen" in html and "msRequestFullscreen" in html)
     check("fullscreenchange keeps ui in sync", '"fullscreenchange", "webkitfullscreenchange"' in html)
     check("labels swap on exit", '"Exit fullscreen" : "Enter fullscreen"' in html)
@@ -120,8 +178,9 @@ def test_script(html):
 
 
 def extract_block(html):
-    start = html.find("/* ------------------------------------------------------ fullscreen ---- */")
-    end = html.find("/* ------------------------------------------------------------ render ---- */")
+    script_start = html.find("const DOC_ID")
+    start = html.find("/* FULLSCREEN */", script_start if script_start >= 0 else 0)
+    end = html.find("/* RENDERING */", start if start >= 0 else 0)
     if start < 0 or end < 0 or end <= start:
         return ""
     return html[start:end]
@@ -138,6 +197,10 @@ HARNESS = """<!DOCTYPE html>
 <script>
 const log = [];
 const feed = document.getElementById("feed");
+/* Stubs for page-scope helpers the fullscreen block calls into. */
+const slides = [];
+function activeSlide() { return null; }
+function pokeUi() {}
 let nativeElement = null;
 
 feed.requestFullscreen = function () { log.push("request"); return Promise.resolve(); };
@@ -291,7 +354,6 @@ def test_behavior(block):
     check("native fullscreen requested", entered["requests"] == 1)
     check("label becomes 'Exit fullscreen'", entered["label"] == "Exit fullscreen")
     check("title and pressed state follow", entered["title"] == "Exit fullscreen" and entered["pressed"] == "true")
-    check("glyph changes to exit", entered["glyph"] == "\u2921", repr(entered["glyph"]))
 
     native = rows["after_native_enter"]
     check("native fullscreen keeps expanded layout", native["fsMode"] is True)
@@ -299,7 +361,6 @@ def test_behavior(block):
     escaped = rows["after_native_escape"]
     check("browser Escape restores the page", escaped["fsMode"] is False)
     check("browser Escape restores the label", escaped["label"] == "Enter fullscreen")
-    check("browser Escape restores the glyph", escaped["glyph"] == "\u26F6", repr(escaped["glyph"]))
 
     fallback = rows["fallback_enter"]
     check("css fallback expands without the API", fallback["fsMode"] is True)
@@ -327,7 +388,7 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     doc_id = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_DOC
-    status, html = render_page(doc_id)
+    doc_id, status, html = pick_doc_with_reels(doc_id)
     print(f"GET /watch/{doc_id} -> {status}")
     if status != 200:
         print("cannot test: document not found")

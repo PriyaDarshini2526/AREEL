@@ -1,9 +1,16 @@
 """Storyboard generation.
 
-One Adaption call per small page chunk (default 4 pages / 3 concepts) returns a
+Pages are split into prompt-sized units and packed into as few calls as the
+page and character limits allow (see ``plan_calls``). Each call returns a
 complete, video-ready storyboard: hooks, spoken narration, captions and the
 visual payload for every beat. The prompt is deliberately strict so the output
 parses on the first try and never needs a second paid call.
+
+How many reels a call asks for scales with the text it carries
+(``concept_budget``), so a short chunk is never pushed to invent extra
+concepts. Concept identification (``_extract_concepts``) runs first and its
+result is sent with every call, so the model builds reels for known concepts
+instead of guessing.
 
 If the model fails, a deterministic extractor still produces a usable reel set
 from the page text, and the failure is reported instead of hidden.
@@ -78,31 +85,6 @@ VALID PAGE NUMBERS:
 """
 
 
-def _chunk_pages(pages, size):
-    return [pages[index:index + size] for index in range(0, len(pages), size)]
-
-
-def _chunk_pages_by_budget(pages, budget):
-    """Group pages so the total source text of one call stays under budget.
-
-    Pages are never split here; only whole pages are moved to the next
-    group when the running total would exceed ``budget`` characters.
-    """
-    if budget <= 0:
-        return [pages] if pages else []
-    groups, current, current_len = [], [], 0
-    for page in pages:
-        text_len = len((page.get("text") or "").strip())
-        if current and current_len + text_len > budget:
-            groups.append(current)
-            current, current_len = [], 0
-        current.append(page)
-        current_len += text_len
-    if current:
-        groups.append(current)
-    return groups
-
-
 def _split_page_text(text, limit=None):
     """Split a page into segments at line boundaries.
 
@@ -128,31 +110,102 @@ def _split_page_text(text, limit=None):
     return segments
 
 
-def _page_block(pages):
-    parts = []
+def page_units(pages, limit=None):
+    """Split pages into prompt-sized units that keep their page number.
+
+    A unit is one whole page or one labelled part of a long page. Splitting
+    happens before the call planner runs, so a very long page is never packed
+    into a single request where the model has no room left to answer.
+    """
+    limit = limit or config.PAGE_SEGMENT_CHARS
+    units = []
     for page in pages:
         text = (page.get("text") or "").strip()
-        segments = _split_page_text(text)
+        if not text:
+            continue
+        segments = _split_page_text(text, limit)
         for index, segment in enumerate(segments):
-            marker = f"--- PDF PAGE {page['page_number']}"
-            if len(segments) > 1:
-                marker += f" (part {index + 1}/{len(segments)})"
-            parts.append(f"\n--- {marker} ---\n{segment}")
+            units.append(
+                {
+                    "page_number": page["page_number"],
+                    "part": index + 1,
+                    "parts": len(segments),
+                    "text": segment,
+                }
+            )
+    return units
+
+
+def _page_block(units):
+    parts = []
+    for unit in units:
+        marker = f"--- PDF PAGE {unit['page_number']}"
+        if unit.get("parts", 1) > 1:
+            marker += f" (part {unit['part']}/{unit['parts']})"
+        parts.append(f"\n--- {marker} ---\n{unit['text']}")
     return "\n".join(parts)
 
 
-def _ask_model(pages, concepts, concepts_list):
-    numbers = [page["page_number"] for page in pages]
+def plan_calls(pages):
+    """Group page units into API calls by page count and character budget.
+
+    Both limits are honoured, so one call is never asked to carry more text
+    than it can answer for. A single unit that is over the budget still gets a
+    call of its own rather than being dropped.
+    """
+    groups, current, current_len = [], [], 0
+    for unit in page_units(pages):
+        size = len(unit["text"])
+        full = len(current) >= max(1, config.PAGES_PER_AI_CALL)
+        heavy = bool(current) and current_len + size > config.CALL_CHAR_BUDGET
+        if current and (full or heavy):
+            groups.append(current)
+            current, current_len = [], 0
+        current.append(unit)
+        current_len += size
+    if current:
+        groups.append(current)
+    return groups
+
+
+def concept_budget(units):
+    """How many reels one call should ask for, based on the text it carries.
+
+    Asking for four reels from one short paragraph pushes the model to split a
+    single idea or pad it, so the request scales with the actual content.
+    """
+    chars = sum(len(unit["text"]) for unit in units)
+    scaled = chars // max(1, config.CHARS_PER_CONCEPT)
+    return max(1, min(config.CONCEPTS_PER_AI_CALL, scaled))
+
+
+def _units_to_pages(units):
+    grouped = {}
+    for unit in units:
+        grouped.setdefault(unit["page_number"], []).append(unit["text"])
+    return [
+        {"page_number": number, "text": "\n".join(parts)}
+        for number, parts in sorted(grouped.items())
+    ]
+
+
+def _ask_model(units, concepts, concepts_list):
+    numbers = sorted({unit["page_number"] for unit in units})
     prompt = PROMPT.format(
         concepts=concepts,
         concepts_list=json.dumps(concepts_list),
-        page_text=_page_block(pages),
+        page_text=_page_block(units),
         page_numbers=json.dumps(numbers),
     )
     result = call_ai(prompt, INSTRUCTIONS, max_tokens=config.STORYBOARD_MAX_TOKENS)
     if not isinstance(result, dict):
         raise ValueError("Storyboard response was not a JSON object")
-    return result.get("reels") or []
+    reels = result.get("reels")
+    if not isinstance(reels, list):
+        # A missing/renamed key must fail loudly: treating it as "no reels"
+        # would silently discard the whole chunk.
+        raise ValueError("Storyboard response has no 'reels' list")
+    return reels
 
 
 # ----------------------------------------------------------- offline fallback
@@ -216,7 +269,7 @@ def _fallback_reels(pages, limit=3):
 _HEADING_STRICT = re.compile(r"^[A-Z][A-Za-z0-9 ,()/+&'\-]*$")
 
 
-def _extract_concepts(pages, limit=12):
+def _extract_concepts(pages, limit=None):
     """Deterministic concept pre-pass.
 
     Finds heading-like lines that have supporting body text. This is a
@@ -224,6 +277,9 @@ def _extract_concepts(pages, limit=12):
     identification, it just gives the model a starting concept list so
     reels can be concept-specific and nothing obvious is skipped.
     """
+    if limit is None:
+        chars = sum(len(page.get("text") or "") for page in pages)
+        limit = max(6, min(20, chars // max(1, config.CHARS_PER_CONCEPT)))
     concepts, seen = [], set()
     for page in pages:
         text = (page.get("text") or "").strip()
@@ -260,20 +316,25 @@ def build_storyboard(pages, unreadable_pages, filename):
     errors = []
     calls = 0
     fallback_chunks = 0
+    fallback_reels = 0
 
-    for chunk in _chunk_pages(readable, config.PAGES_PER_AI_CALL):
-        for call_pages in _chunk_pages_by_budget(chunk, config.CALL_CHAR_BUDGET):
-            try:
-                calls += 1
-                raw_reels.extend(_ask_model(call_pages, config.CONCEPTS_PER_AI_CALL, detected_titles))
-            except Exception as error:
-                message = f"{type(error).__name__}: {error}"
-                errors.append(message[:300])
-                print(f"[AREEL AI] storyboard chunk failed: {message[:180]}")
-                if is_timeout_error(error):
-                    errors.append("timeout")
-                raw_reels.extend(_fallback_reels(call_pages))
-                fallback_chunks += 1
+    for call_units in plan_calls(readable):
+        call_pages = _units_to_pages(call_units)
+        try:
+            calls += 1
+            raw_reels.extend(_ask_model(call_units, concept_budget(call_units), detected_titles))
+        except Exception as error:
+            message = f"{type(error).__name__}: {error}"
+            errors.append(message[:300])
+            print(f"[AREEL AI] storyboard chunk failed: {message[:180]}")
+            if is_timeout_error(error):
+                errors.append("timeout")
+            # Safe fallback: a deterministic reel built only from the text of
+            # the pages in this call. The failure stays visible in coverage.
+            rescued = _fallback_reels(call_pages)
+            raw_reels.extend(rescued)
+            fallback_reels += len(rescued)
+            fallback_chunks += 1
 
     normalized = sb.normalize_storyboard({"reels": raw_reels}, valid_pages, filename, detected)
     normalized["coverage"].update({
@@ -283,8 +344,18 @@ def build_storyboard(pages, unreadable_pages, filename):
         "ai_calls": calls,
         "ai_errors": errors,
         "fallback_chunks": fallback_chunks,
+        "fallback_reels": sorted({
+            title for title in (
+                list(normalized["coverage"].get("fallback_reels") or [])
+                + [reel.get("title") for reel in normalized["reels"] if reel.get("recovered")]
+            )
+            if title
+        }),
+        "fallback_reel_count": fallback_reels,
         "pages_per_call": config.PAGES_PER_AI_CALL,
         "concepts_per_call": config.CONCEPTS_PER_AI_CALL,
+        "page_segment_chars": config.PAGE_SEGMENT_CHARS,
+        "call_char_budget": config.CALL_CHAR_BUDGET,
     })
 
     if not normalized["reels"]:

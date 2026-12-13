@@ -36,6 +36,8 @@ KIND_LABELS = {
     "stat": "KEY NUMBER",
     "example": "IN PRACTICE",
     "timeline": "TIMELINE",
+    "graph": "PLOTTING IT",
+    "diagram": "HOW IT CONNECTS",
 }
 
 
@@ -62,7 +64,7 @@ def _text_layer(size, painter):
 
 
 class Backdrop:
-    """Deep gradient with slowly drifting colour blobs, shared by all scenes."""
+    """Pastel gradient with slowly drifting colour blobs, shared by all scenes."""
 
     def __init__(self, palette):
         self.palette = palette
@@ -71,21 +73,21 @@ class Backdrop:
         grid = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         grid_draw = ImageDraw.Draw(grid)
         for x in range(0, W, 90):
-            grid_draw.line([(x, 0), (x, H)], fill=(255, 255, 255, 9), width=1)
+            grid_draw.line([(x, 0), (x, H)], fill=(41, 36, 63, 14), width=1)
         for y in range(0, H, 90):
-            grid_draw.line([(0, y), (W, y)], fill=(255, 255, 255, 9), width=1)
+            grid_draw.line([(0, y), (W, y)], fill=(41, 36, 63, 14), width=1)
         base.alpha_composite(grid)
-        base.alpha_composite(gfx.vignette((W, H), 130))
+        base.alpha_composite(gfx.vignette((W, H), 46))
         self.base = base
 
         self.blobs = [
-            {"image": gfx.radial_blob(1400, palette["glow"], 165),
+            {"image": gfx.radial_blob(1400, palette["glow"], 95),
              "centre": (120, 300), "amp": (60, 46), "speed": 0.17, "phase": 0.0},
-            {"image": gfx.radial_blob(1150, palette["accent"], 120),
+            {"image": gfx.radial_blob(1150, palette["accent"], 70),
              "centre": (1010, 1120), "amp": (80, 70), "speed": 0.13, "phase": 1.9},
-            {"image": gfx.radial_blob(900, palette["accent2"], 105),
+            {"image": gfx.radial_blob(900, palette["accent2"], 60),
              "centre": (560, 1720), "amp": (110, 40), "speed": 0.21, "phase": 3.4},
-            {"image": gfx.radial_blob(620, palette["accent"], 70),
+            {"image": gfx.radial_blob(620, palette["accent"], 40),
              "centre": (240, 1180), "amp": (40, 90), "speed": 0.25, "phase": 5.1},
         ]
 
@@ -124,7 +126,7 @@ class ReelChrome:
         static = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 
         brand = _text_layer((560, 130), lambda draw, layer: (
-            draw.text((0, 0), config.BRAND, font=gfx.font("display", 54), fill=(255, 255, 255, 255)),
+            draw.text((0, 0), config.BRAND, font=gfx.font("display", 54), fill=gfx.rgba(palette["text"], 255)),
             draw.text((4, 66), config.TAGLINE, font=gfx.font("semibold", 19),
                       fill=gfx.rgba(palette["muted"], 205)),
         ))
@@ -136,7 +138,7 @@ class ReelChrome:
         static.alpha_composite(
             _text_layer((W - SAFE * 2, 54), lambda draw, layer: draw.text(
                 (0, 27), title_lines[0] if title_lines else "", font=title_face,
-                fill=(255, 255, 255, 238), anchor="lm")),
+                fill=gfx.rgba(palette["text"], 255), anchor="lm")),
             (SAFE, 206),
         )
 
@@ -144,11 +146,11 @@ class ReelChrome:
         counter_face = gfx.font("display", 26)
         width = probe.textbbox((0, 0), counter, font=counter_face)[2] + 44
         pill = _text_layer((int(width), 60), lambda draw, layer: draw.rounded_rectangle(
-            [0, 0, width, 60], radius=30, fill=(255, 255, 255, 30), outline=(255, 255, 255, 80), width=2))
+            [0, 0, width, 60], radius=30, fill=(255, 255, 255, 215), outline=gfx.rgba(palette["accent"], 200), width=3))
         static.alpha_composite(pill, (W - SAFE - int(width), 64))
         static.alpha_composite(
             _text_layer((int(width), 60), lambda draw, layer: draw.text(
-                (width / 2, 30), counter, font=counter_face, fill=(255, 255, 255, 245), anchor="mm")),
+                (width / 2, 30), counter, font=counter_face, fill=gfx.rgba(palette["text"], 255), anchor="mm")),
             (W - SAFE - int(width), 64),
         )
 
@@ -157,13 +159,13 @@ class ReelChrome:
         page_face = gfx.font("semibold", 24)
         page_width = probe.textbbox((0, 0), page_text, font=page_face)[2] + 44
         page_pill = _text_layer((int(page_width), 56), lambda draw, layer: draw.rounded_rectangle(
-            [0, 0, page_width, 56], radius=28, fill=(255, 255, 255, 26),
-            outline=gfx.rgba(palette["accent"], 165), width=2))
+            [0, 0, page_width, 56], radius=28, fill=(255, 255, 255, 218),
+            outline=gfx.rgba(palette["accent"], 200), width=3))
         static.alpha_composite(page_pill, (SAFE, H - 158))
         static.alpha_composite(
             _text_layer((int(page_width), 56), lambda draw, layer: draw.text(
                 (page_width / 2, 28), page_text, font=page_face,
-                fill=(255, 255, 255, 242), anchor="mm")),
+                fill=gfx.rgba(palette["text"], 255), anchor="mm")),
             (SAFE, H - 158),
         )
 
@@ -182,7 +184,7 @@ class ReelChrome:
         segment = (usable - gap * (self.total_beats - 1)) / self.total_beats
         for index in range(self.total_beats):
             x0 = SAFE + index * (segment + gap)
-            draw.rounded_rectangle([x0, 0, x0 + segment, 7], radius=4, fill=(255, 255, 255, 50))
+            draw.rounded_rectangle([x0, 0, x0 + segment, 7], radius=4, fill=(41, 36, 63, 46))
             if index < beat_index:
                 fill_amount = 1.0
             elif index == beat_index:
@@ -203,11 +205,15 @@ class ReelChrome:
 class Subtitles:
     """Word-level captions with the currently spoken word highlighted."""
 
-    def __init__(self, beat, palette, duration):
+    def __init__(self, beat, palette, duration, speech_duration=None):
         self.palette = palette
         self.face = gfx.font("display", 46)
         self.text = gfx.sanitize(beat.get("narration") or beat.get("caption") or "")
-        self.timeline = word_timings(self.text, config.SCENE_LEAD, max(0.4, duration))
+        # Word timings span the speech itself (after the lead silence), not
+        # the whole scene including its trailing pad, so captions track audio.
+        self.timeline = word_timings(
+            self.text, config.SCENE_LEAD,
+            max(0.4, speech_duration if speech_duration else duration))
         self.lines = self._layout()
         self._cache = {}
 
@@ -257,8 +263,12 @@ class Subtitles:
 
     def _render(self, active):
         layer = Image.new("RGBA", (W, SUBTITLE_H + 36), (0, 0, 0, 0))
-        panel = _text_layer((W, SUBTITLE_H + 36), lambda draw, _: draw.rounded_rectangle(
-            [SAFE - 14, 18, W - SAFE + 14, SUBTITLE_H + 18], radius=36, fill=(0, 0, 0, 128)))
+        panel = _text_layer((W, SUBTITLE_H + 36), lambda draw, _: (
+            draw.rounded_rectangle(
+                [SAFE - 2, 30, W - SAFE + 26, SUBTITLE_H + 30], radius=36, fill=(41, 36, 63, 36)),
+            draw.rounded_rectangle(
+                [SAFE - 14, 18, W - SAFE + 14, SUBTITLE_H + 18], radius=36, fill=(255, 255, 255, 246)),
+        ))
         layer.alpha_composite(panel)
 
         draw = ImageDraw.Draw(layer)
@@ -270,11 +280,11 @@ class Subtitles:
             y = top + row_index * line_height
             for word, x, index in row:
                 if index < active:
-                    colour = (255, 255, 255, 208)
+                    colour = gfx.rgba(self.palette["text"], 215)
                 elif index == active:
-                    colour = gfx.rgba(self.palette["accent2"], 255)
+                    colour = gfx.rgba(self.palette["deep2"], 255)
                 else:
-                    colour = (255, 255, 255, 158)
+                    colour = gfx.rgba(self.palette["muted"], 238)
                 draw.text((x, y), word, font=self.face, fill=colour, anchor="la")
 
         return layer
@@ -296,7 +306,7 @@ class Subtitles:
 class Scene:
     """A single beat: visuals + chrome + captions, renderable at any time t."""
 
-    def __init__(self, beat, palette, backdrop, chrome, index, total, duration):
+    def __init__(self, beat, palette, backdrop, chrome, index, total, duration, speech_duration=None):
         self.beat = beat
         self.palette = palette
         self.backdrop = backdrop
@@ -304,17 +314,25 @@ class Scene:
         self.index = index
         self.total = total
         self.duration = duration
+        if speech_duration is None:
+            speech_duration = duration
 
         self.elements, self.overlays = layouts.build(beat, palette)
-        self.subtitles = Subtitles(beat, palette, duration)
+        for overlay in self.overlays:
+            if overlay.get("continuous"):
+                # Runs from its start until the scene ends.
+                overlay["duration"] = max(0.1, duration - overlay["start"])
+        self.subtitles = Subtitles(beat, palette, duration, speech_duration)
         self.kicker = self._build_kicker(beat)
         self.zoom = 1.055 + (0.02 if index % 2 else 0.0)
 
-        # Everything has landed after this point, so the stage never changes
-        # again and can be reused verbatim for the rest of the beat.
+        # Everything static has landed after this point, so that stage can be
+        # reused verbatim. Continuous overlays and pulsing elements are drawn
+        # on top of it per frame and do not count towards settling.
         self.settle_time = max(
             [element["enter"] + element["duration"] for element in self.elements]
-            + [overlay["start"] + overlay["duration"] for overlay in self.overlays]
+            + [overlay["start"] + overlay["duration"] for overlay in self.overlays
+               if not overlay.get("continuous")]
             + [0.0]
         )
         self._landed = None
@@ -333,40 +351,64 @@ class Scene:
 
         def painter(draw, layer):
             draw.rounded_rectangle([0, 4, 12, 36], radius=6, fill=gfx.rgba(self.palette["accent"], 255))
-            draw.text((28, 20), label, font=face, fill=gfx.rgba(self.palette["accent2"], 255), anchor="lm")
+            draw.text((28, 20), label, font=face, fill=gfx.rgba(self.palette["deep2"], 255), anchor="lm")
 
         return _text_layer((max(80, int(width) + 40), 44), painter)
 
     # ------------------------------------------------------------------ stage
+    def _draw_element(self, stage, element, time_value):
+        amount = gfx.progress(time_value, element["enter"], element["duration"])
+        if amount <= 0:
+            return
+        eased = gfx.ease_out_back(amount)
+        alpha = gfx.ease_out_cubic(amount)
+        offset_x = element["offset"][0] * (1 - gfx.ease_out_cubic(amount))
+        offset_y = element["offset"][1] * (1 - gfx.ease_out_cubic(amount))
+        scale = gfx.lerp(element["scale"], 1.0, eased)
+        if element["pulse"] and amount >= 1:
+            scale *= 1 + math.sin(time_value * 2.4) * 0.012
+        centre = (element["pos"][0] + offset_x, element["pos"][1] + offset_y)
+        gfx.paste_scaled(stage, element["sprite"], centre, scale=scale, alpha=alpha,
+                         rotation=element["rotation"] * (1 - eased))
+
     def _stage(self, time_value):
-        if self._landed is not None and time_value >= self.settle_time:
-            return self._landed
+        continuous = [overlay for overlay in self.overlays if overlay.get("continuous")]
+        dynamic = [element for element in self.elements if element["pulse"]]
+        settled = time_value >= self.settle_time
 
-        stage = Image.new("RGBA", (layouts.STAGE_W, STAGE_H), (0, 0, 0, 0))
+        if self._landed is not None and settled:
+            if not continuous and not dynamic:
+                return self._landed
+            stage = self._landed.copy()
+        else:
+            stage = Image.new("RGBA", (layouts.STAGE_W, STAGE_H), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(stage)
+
+            for overlay in self.overlays:
+                if overlay.get("continuous"):
+                    continue
+                amount = gfx.progress(time_value, overlay["start"], overlay["duration"])
+                if amount > 0:
+                    overlay["draw"](draw, amount)
+
+            for element in self.elements:
+                if settled and element["pulse"]:
+                    continue  # drawn dynamically below, never baked into the cache
+                self._draw_element(stage, element, time_value)
+
+            if settled:
+                self._landed = stage
+                if continuous or dynamic:
+                    stage = stage.copy()
+
         draw = ImageDraw.Draw(stage)
-
-        for overlay in self.overlays:
+        for overlay in continuous:
             amount = gfx.progress(time_value, overlay["start"], overlay["duration"])
             if amount > 0:
                 overlay["draw"](draw, amount)
-
-        for element in self.elements:
-            amount = gfx.progress(time_value, element["enter"], element["duration"])
-            if amount <= 0:
-                continue
-            eased = gfx.ease_out_back(amount)
-            alpha = gfx.ease_out_cubic(amount)
-            offset_x = element["offset"][0] * (1 - gfx.ease_out_cubic(amount))
-            offset_y = element["offset"][1] * (1 - gfx.ease_out_cubic(amount))
-            scale = gfx.lerp(element["scale"], 1.0, eased)
-            if element["pulse"] and amount >= 1:
-                scale *= 1 + math.sin(time_value * 2.4) * 0.012
-            centre = (element["pos"][0] + offset_x, element["pos"][1] + offset_y)
-            gfx.paste_scaled(stage, element["sprite"], centre, scale=scale, alpha=alpha,
-                             rotation=element["rotation"] * (1 - eased))
-
-        if time_value >= self.settle_time:
-            self._landed = stage
+        if settled:
+            for element in dynamic:
+                self._draw_element(stage, element, time_value)
         return stage
 
     def _camera(self, frame, time_value):

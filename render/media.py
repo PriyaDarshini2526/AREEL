@@ -21,6 +21,14 @@ from render import gfx, scene as scene_module
 SAMPLE_RATE = config.TTS_SAMPLE_RATE
 
 
+def _remove_if_exists(path):
+    try:
+        if os.path.exists(path):
+            os.remove(path)
+    except OSError:
+        pass
+
+
 # --------------------------------------------------------------------- ffmpeg
 def ffmpeg_exe():
     try:
@@ -286,8 +294,17 @@ def render_reel(reel, document_id, progress=None):
                 yield image
             elapsed += durations[index]
 
-    encode_video(frames(), audio_path, paths["video"], total_frames,
-                 progress=(lambda done, total: progress(("video", done, total))) if progress else None)
+    # Encode to a temporary suffix and swap in atomically. Without this an
+    # interrupted encode leaves a truncated MP4 at the canonical path that the
+    # feed would treat as playable.
+    video_tmp = paths["video"] + ".tmp.mp4"
+    try:
+        encode_video(frames(), audio_path, video_tmp, total_frames,
+                     progress=(lambda done, total: progress(("video", done, total))) if progress else None)
+        os.replace(video_tmp, paths["video"])
+    except BaseException:
+        _remove_if_exists(video_tmp)
+        raise
 
     make_poster(paths["video"], paths["poster"])
 

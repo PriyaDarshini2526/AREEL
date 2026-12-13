@@ -39,8 +39,11 @@ def main():
     stage = scene._stage(4.0)
     timed("_stage", lambda: scene._stage(4.0))
 
-    camera = scene._camera(stage, 4.0)
-    timed("_camera", lambda: scene._camera(stage, 4.0))
+    # _camera zoom-crops a full 1080x1920 frame (stage composited at STAGE_TOP),
+    # not the bare stage sprite.
+    full = backdrop.render(4.0)
+    full.alpha_composite(stage, (0, scene_module.STAGE_TOP))
+    timed("_camera", lambda: scene._camera(full, 4.0))
 
     frame = backdrop.render(4.0)
     timed("chrome.draw", lambda: chrome.draw(frame.copy(), 2, 0.5))

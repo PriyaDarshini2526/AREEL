@@ -96,11 +96,102 @@ def list_documents(limit=20):
                     "created_at": record.get("created_at"),
                     "total_pages": record.get("total_pages"),
                     "reel_count": len(record.get("reels", [])),
+                    "status": record.get("status")
+                    or ("ready" if record.get("reels") else "storyboarding"),
                 }
             )
 
     records.sort(key=lambda item: item.get("created_at") or "", reverse=True)
     return records[:limit]
+
+
+def iter_documents():
+    """Yield every stored document (used for restart recovery)."""
+    try:
+        names = os.listdir(config.DOCUMENT_DIR)
+    except OSError:
+        return
+    for name in names:
+        if not name.endswith(".json"):
+            continue
+        record = read_json(os.path.join(config.DOCUMENT_DIR, name))
+        if record:
+            yield record
+
+
+def delete_file(path):
+    try:
+        if path and os.path.exists(path):
+            os.remove(path)
+    except OSError:
+        pass
+
+
+# --------------------------------------------------------------------- pending
+# Extracted pages are parked here while the background storyboard runs, so a
+# restart can resume instead of silently dropping the upload.
+def pending_path(document_id):
+    return os.path.join(config.PENDING_DIR, f"{document_id}.json")
+
+
+def save_pending(document_id, payload):
+    return write_json(pending_path(document_id), payload)
+
+
+def read_pending(document_id):
+    return read_json(pending_path(document_id))
+
+
+def clear_pending(document_id):
+    delete_file(pending_path(document_id))
+
+
+# ----------------------------------------------------------------------- pages
+# Extracted text is kept for source-grounded study tools (Quick Check, Exam
+# Ready) that must work before the storyboard or renders are finished.
+def pages_path(document_id):
+    if not document_id or not str(document_id).replace("-", "").isalnum():
+        return ""
+    return os.path.join(config.PAGES_DIR, f"{document_id}.json")
+
+
+def save_pages(document_id, pages):
+    path = pages_path(document_id)
+    if not path:
+        return ""
+    records = []
+    for page in pages or []:
+        if not isinstance(page, dict):
+            continue
+        try:
+            number = int(page.get("page_number"))
+        except (TypeError, ValueError):
+            continue
+        if number <= 0:
+            continue
+        records.append(
+            {"page_number": number, "text": str(page.get("text") or "")}
+        )
+    return write_json(
+        path,
+        {
+            "document_id": document_id,
+            "saved_at": time.strftime("%d %b %Y, %I:%M %p"),
+            "pages": records,
+        },
+    )
+
+
+def read_pages(document_id):
+    path = pages_path(document_id)
+    if not path:
+        return []
+    payload = read_json(path, None)
+    if isinstance(payload, list):
+        return payload
+    if isinstance(payload, dict) and isinstance(payload.get("pages"), list):
+        return payload["pages"]
+    return []
 
 
 def new_document_id(pdf_hash, filename):
@@ -139,15 +230,37 @@ def media_dir(document_id):
     return path
 
 
+# Only the fields the renderer actually reads are hashed. Adding new
+# non-visual metadata (topics, quiz seeds, animation hints, ...) must never
+# invalidate an already-rendered MP4, but any change to what is drawn or
+# spoken still does.
+_RENDER_REEL_KEYS = ("title", "accent", "source_pages")
+_RENDER_BEAT_KEYS = (
+    "kind", "heading", "caption", "narration", "visual",
+    "lines", "equation", "title",
+)
+
+
+def render_payload(reel):
+    """Project a reel down to the fields that affect the rendered video."""
+    beats = [
+        {key: beat[key] for key in _RENDER_BEAT_KEYS if key in beat}
+        for beat in (reel.get("beats") or [])
+    ]
+    payload = {key: reel[key] for key in _RENDER_REEL_KEYS if key in reel}
+    payload["beats"] = beats
+    return payload
+
+
 def reel_hash(reel):
-    """Content hash for a reel. Bumping STYLE_VERSION invalidates every video."""
+    """Render-only content hash. Bumping STYLE_VERSION invalidates every video."""
     payload = json.dumps(
         {
             "style": config.STYLE_VERSION,
             "fps": config.FPS,
             "size": [config.VIDEO_W, config.VIDEO_H],
             "voice": config.TTS_VOICE if config.TTS_ENABLED else "silent",
-            "reel": reel,
+            "reel": render_payload(reel),
         },
         sort_keys=True,
         ensure_ascii=False,
@@ -183,5 +296,7 @@ def media_urls(document_id, reel):
         "hash": paths["hash"],
         "video": f"/media/{document_id}/{paths['hash']}.mp4",
         "poster": f"/media/{document_id}/{paths['hash']}.jpg",
-        "ready": os.path.exists(paths["video"]),
+        # Use the same rule as the renderer so a truncated/interrupted MP4 is
+        # never advertised to the feed as playable.
+        "ready": media_ready(document_id, reel),
     }

@@ -16,8 +16,20 @@ STORYBOARD_CACHE = os.path.join(DATA_DIR, "storyboards")
 MEDIA_DIR = os.path.join(ROOT, "media")
 UPLOAD_DIR = os.path.join(ROOT, "uploads")
 TEMP_DIR = os.path.join(DATA_DIR, "tmp")
+JOBS_DIR = os.path.join(DATA_DIR, "jobs")
+PENDING_DIR = os.path.join(DATA_DIR, "pending")
+PAGES_DIR = os.path.join(DATA_DIR, "pages")
+QUIZ_DIR = os.path.join(DATA_DIR, "quiz")
+PROGRESS_DIR = os.path.join(DATA_DIR, "progress")
+# Meme reward cards are kept apart from quiz progress so a card is written once
+# and reused, never regenerated on refresh.
+REWARD_DIR = os.path.join(DATA_DIR, "rewards")
 
-for _path in (DATA_DIR, DOCUMENT_DIR, STORYBOARD_CACHE, MEDIA_DIR, UPLOAD_DIR, TEMP_DIR):
+for _path in (
+    DATA_DIR, DOCUMENT_DIR, STORYBOARD_CACHE, MEDIA_DIR,
+    UPLOAD_DIR, TEMP_DIR, JOBS_DIR, PENDING_DIR, PAGES_DIR, QUIZ_DIR,
+    PROGRESS_DIR, REWARD_DIR,
+):
     os.makedirs(_path, exist_ok=True)
 
 # ------------------------------------------------------------------- pipeline
@@ -34,10 +46,13 @@ STORYBOARD_MAX_TOKENS = int(os.getenv("AREEL_STORYBOARD_TOKENS", "4200"))
 AI_TIMEOUT_RETRIES = 1
 
 # A single PDF page can hold thousands of words. Rather than truncate it, the
-# page is split into segments at paragraph/sentence boundaries and every
-# segment is sent in its own call, so trailing text is never silently lost.
-PAGE_SEGMENT_CHARS = int(os.getenv("AREEL_PAGE_SEGMENT_CHARS", "2400"))
-CALL_CHAR_BUDGET = int(os.getenv("AREEL_CALL_CHAR_BUDGET", "9000"))
+# page is split into segments at line boundaries and every segment is sent in
+# its own call, so trailing text is never silently lost. 4000 characters is
+# above the largest page measured in this project's own uploads (3132), so a
+# normal textbook page stays whole and the call count does not grow; only a
+# pathologically long page is split.
+PAGE_SEGMENT_CHARS = int(os.getenv("AREEL_PAGE_SEGMENT_CHARS", "4000"))
+CALL_CHAR_BUDGET = int(os.getenv("AREEL_CALL_CHAR_BUDGET", "12000"))
 # Characters of source text that one requested reel is expected to cover.
 CHARS_PER_CONCEPT = int(os.getenv("AREEL_CHARS_PER_CONCEPT", "1500"))
 
@@ -56,7 +71,7 @@ PRESET = os.getenv("AREEL_PRESET", "veryfast")
 # Changing how content is generated must never force a re-encode of videos that
 # are already correct, and a new video style must never re-buy a storyboard.
 STORYBOARD_VERSION = "areel-story-3"
-STYLE_VERSION = "areel-video-4"
+STYLE_VERSION = "areel-video-5"  # bumped for the pastel Candy video theme
 
 # Scene pacing (seconds).
 SCENE_MIN = 2.6
@@ -79,6 +94,11 @@ TTS_ENABLED = os.getenv("AREEL_TTS", "1") != "0"
 # Storyboard cache is keyed by PDF content hash; media cache by reel hash.
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 ALLOWED_EXTENSIONS = {"pdf"}
+
+# Study While You Wait: resume in-flight work after a restart. Storyboards are
+# always resumed; renders are only resumed if one had actually started before
+# the server stopped (so simply opening the app never kicks off heavy work).
+AUTO_RESUME_RENDERS = os.getenv("AREEL_AUTO_RESUME", "1") != "0"
 
 # Branding shown in every frame.
 BRAND = "areel."

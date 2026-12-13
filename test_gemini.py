@@ -1,37 +1,11 @@
-import os
-from dotenv import load_dotenv
-from google import genai
+"""Quarantined probe.
 
-print("Connecting to Gemini...")
+This ad-hoc Gemini script depends on google-genai, which is not in
+requirements.txt, and has nothing to do with the Adaption-based pipeline.
+Kept as a tombstone so nobody runs it by accident.
+"""
 
-load_dotenv()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-
-print("Generating explanation...")
-
-response = client.models.generate_content(
-    model="gemini-3.8-flash",
-    contents="""
-    Explain water treatment to a first-year engineering student.
-
-    Give exactly three sections:
-    1. SIMPLE EXPLANATION
-    2. EVERYDAY EXAMPLE
-    3. MEMORY TIP
-
-    Use simple English. Explain water treatment itself.
-    Do not suggest a different topic.
-    """,
-    config={
-    "max_output_tokens": 1500,
-    "thinking_config": {
-        "thinking_budget": 0
-    }
-}
+raise SystemExit(
+    "test_gemini.py is quarantined: AREEL content generation uses Adaption "
+    "(see ai_service.py); for tests use tests/test_offline_units.py."
 )
-
-print(response.text)
-print("\n--- RESPONSE DETAILS ---")
-print("Finish reason:", response.candidates[0].finish_reason)
-print("Usage:", response.usage_metadata)
-print("\n--- TEST COMPLETE ---")

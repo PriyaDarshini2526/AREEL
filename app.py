@@ -26,8 +26,11 @@ from werkzeug.utils import secure_filename
 
 import config
 import jobs
+import lesson
 import pipeline
+import quick_check
 import store
+import study
 
 from ai_service import (
     extract_curriculum,
@@ -1053,27 +1056,71 @@ def upload():
 
             return redirect(url_for("index"))
 
-        document, meta = pipeline.create_document(
-            pages,
-            unreadable_pages,
-            original_filename,
-            pdf_hash
+        document_id = store.new_document_id(pdf_hash, original_filename)
+        store.save_pages(document_id, pages)
+        existing = store.get_document(document_id)
+
+        # Re-uploading a PDF that already has reels: reuse it and finish any
+        # missing renders. No storyboard is ever re-bought for the same file.
+        if existing and existing.get("reels"):
+
+            if pipeline.document_stage(existing) != pipeline.READY:
+                existing["status"] = pipeline.READY
+                existing["status_error"] = None
+                store.save_document(existing)
+
+            try:
+                jobs.start(existing)
+            except Exception as error:
+                print("[AREEL] auto-render failed:", error)
+
+            flash(
+                f"Reopened {len(existing['reels'])} reels. "
+                "Any missing videos render automatically."
+            )
+
+            return redirect(url_for("watch", document_id=document_id))
+
+        cached_storyboard = store.get_cached_storyboard(pdf_hash)
+
+        # The storyboard is already paid for: attach it now and render.
+        if cached_storyboard:
+
+            document = pipeline.shell_document(
+                pages, unreadable_pages, original_filename, pdf_hash
+            )
+            pipeline.apply_storyboard(document, cached_storyboard, cached=True)
+
+            try:
+                jobs.start(document)
+            except Exception as error:
+                print("[AREEL] auto-render failed:", error)
+
+            print(
+                f"[AREEL] {len(document['reels'])} reels from cached storyboard"
+            )
+            flash(
+                f"{len(document['reels'])} learning reels ready from cache. "
+                "Rendering now."
+            )
+
+            return redirect(url_for("watch", document_id=document["id"]))
+
+        # Study While You Wait: save the shell and return immediately. The
+        # storyboard builds in the background and rendering starts by itself.
+        document = study.start_build(
+            pages, unreadable_pages, original_filename, pdf_hash
         )
 
         print(
-            f"[AREEL] {len(document['reels'])} reels, "
-            f"ai_calls={meta['ai_calls']}, "
-            f"cached={meta['cached_storyboard']}"
+            f"[AREEL] Storyboard building in background for {document['id']}"
         )
-
         flash(
-            f"{len(document['reels'])} learning reels built from "
-            f"{len(pages)} pages."
+            "Your PDF is read. Building concept reels in the background — "
+            "this page updates automatically, and videos start rendering as soon as they appear."
         )
 
-        return redirect(
-            url_for("watch", document_id=document["id"])
-        )
+        return redirect(url_for("watch", document_id=document["id"]))
 
     except Exception as error:
 
@@ -1097,10 +1144,25 @@ def watch(document_id):
 
         return redirect(url_for("index"))
 
+    try:
+        quick_progress = quick_check.progress_for(document)
+    except Exception as error:
+        print("[AREEL] Quick Check progress check failed:", error)
+        quick_progress = quick_check.read_progress(document, {})
+
+    try:
+        learning = lesson.build(document)
+    except Exception as error:
+        print("[AREEL] Lesson flow could not be built:", error)
+        learning = {"concepts": [], "next": 0, "stages": list(lesson.STAGES)}
+
     return render_template(
         "feed.html",
         document=pipeline.document_view(document),
         job=jobs.latest(document_id),
+        quick_ready=quick_check.can_generate(document),
+        quick_progress=quick_progress,
+        learning=learning,
         messages=get_flashed_messages()
     )
 
@@ -1171,6 +1233,123 @@ def render_status(document_id):
     return jsonify(job)
 
 
+@app.get("/document/<document_id>/status")
+def document_status(document_id):
+    """Lightweight status used by Study While You Wait polling."""
+
+    document = store.get_document(document_id)
+
+    if not document:
+        return jsonify({"error": "document not found"}), 404
+
+    reels = document.get("reels") or []
+
+    return jsonify(
+        {
+            "id": document_id,
+            "stage": pipeline.document_stage(document),
+            "status_error": document.get("status_error"),
+            "reels": len(reels),
+            "ready_count": sum(
+                1 for reel in reels if store.media_ready(document_id, reel)
+            ),
+            "building": study.is_building(document_id),
+            "job": jobs.latest(document_id),
+        }
+    )
+
+
+# ==================================================
+# QUICK CHECK
+# ==================================================
+
+@app.get("/quick-check/<document_id>")
+def quick_check_page(document_id):
+    document = store.get_document(document_id)
+
+    if not document:
+        flash("Document not found. Please upload it again.")
+        return redirect(url_for("index"))
+
+    if not quick_check.can_generate(document):
+        flash("Quick Check needs readable PDF text. Upload a text-based PDF to use it.")
+        return redirect(url_for("watch", document_id=document_id))
+
+    cached = None
+    try:
+        cached = quick_check.read_cache(document)
+    except Exception as error:
+        print("[AREEL] Quick Check cache check failed:", error)
+
+    return render_template(
+        "quick_check.html",
+        document=pipeline.document_view(document),
+        cached=cached,
+        progress=quick_check.read_progress(document, cached or {}),
+        source_kind=(cached or {}).get("source_kind") or quick_check.source_kind(document),
+        messages=get_flashed_messages()
+    )
+
+
+@app.post("/quick-check/<document_id>")
+def quick_check_generate(document_id):
+    document = store.get_document(document_id)
+
+    if not document:
+        return jsonify({"error": "document not found"}), 404
+
+    if not quick_check.can_generate(document):
+        return jsonify({"error": "readable PDF text is not available yet"}), 409
+
+    count = request.args.get("count", type=int) or quick_check.DEFAULT_COUNT
+
+    try:
+        payload = quick_check.get_or_build(document, count=count)
+    except quick_check.QuickCheckError as error:
+        return jsonify({"error": str(error)}), 422
+    except Exception as error:
+        print("[AREEL] Quick Check generation failed:", error)
+        return jsonify({"error": "Quick Check could not be generated right now."}), 502
+
+    payload = dict(payload)
+    payload["progress"] = quick_check.read_progress(document, payload)
+    return jsonify(payload)
+
+
+@app.post("/quick-check/<document_id>/answer")
+def quick_check_answer(document_id):
+    document = store.get_document(document_id)
+
+    if not document:
+        return jsonify({"error": "document not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+    question_id = data.get("question_id")
+    correct = data.get("correct")
+
+    if not isinstance(question_id, str) or not question_id or not isinstance(correct, bool):
+        return jsonify({"error": "question_id and correct are required"}), 400
+
+    try:
+        cached = quick_check.read_cache(document)
+    except Exception as error:
+        print("[AREEL] Quick Check cache check failed:", error)
+        cached = None
+
+    if not cached:
+        return jsonify({"error": "start the Quick Check first"}), 409
+
+    try:
+        result = quick_check.record_answer(document, cached, question_id, correct)
+    except quick_check.QuickCheckError as error:
+        return jsonify({"error": str(error)}), 422
+    except Exception as error:
+        print("[AREEL] Quick Check answer failed:", error)
+        return jsonify({"error": "the answer could not be saved"}), 500
+
+    return jsonify(result)
+
+
 # ==================================================
 # MEDIA
 # ==================================================
@@ -1222,6 +1401,9 @@ def file_too_large(error):
 # ==================================================
 
 if __name__ == "__main__":
+
+    # Resume anything that was mid-flight when the server last stopped.
+    study.recover()
 
     print("\nAREEL is starting on http://127.0.0.1:5000")
 

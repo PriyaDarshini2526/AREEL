@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>{{ document.filename }} â€” AREEL</title>
+<title>{{ document.filename }} — AREEL</title>
 
 <style>
 :root {
@@ -205,8 +204,48 @@ h1{
   margin:34px 0 16px;
 }
 
-.feed-title{font-size:21px;margin:0 0 5px;color:var(--dark);}
+.feed-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:21px;
+  line-height:1.2;
+  padding-block:1px;
+  margin:0 0 5px;
+  color:var(--dark);
+}
+.feed-title .feed-play{font-size:14px;line-height:1;color:var(--purple);}
 .feed-note{color:var(--muted);font-size:13px;margin:0;}
+
+/* STUDY WHILE YOU WAIT */
+
+.wait-panel{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:36px 26px;
+  margin:20px 0 0;
+  text-align:center;
+  box-shadow:0 10px 30px #29243F10;
+}
+.wait-panel h2{font-size:23px;margin:16px 0 8px;color:var(--dark);}
+.wait-panel p{margin:0 auto 6px;max-width:540px;color:var(--muted);font-size:14px;line-height:1.6;}
+.wait-panel .wait-note{font-size:12px;color:#8b86a3;}
+.wait-spinner{
+  width:44px;height:44px;margin:0 auto;border-radius:50%;
+  border:4px solid #EFE9FB;border-top-color:var(--purple);
+  animation:waitspin .9s linear infinite;
+}
+@keyframes waitspin{to{transform:rotate(360deg);}}
+.wait-error .wait-spinner{display:none;}
+.wait-steps{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px;}
+.wait-step{
+  font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+  padding:8px 12px;border-radius:999px;
+  background:#F4F0FF;color:#6556B3;border:1px solid #E6DEFF;
+}
+.wait-step.active{background:var(--purple);color:#FFFFFF;border-color:transparent;}
+.wait-cta{margin-top:18px;}
 
 /* RENDER PROGRESS */
 
@@ -270,8 +309,8 @@ h1{
   min-height:520px;
   overflow-y:auto;
   scroll-snap-type:y mandatory;
-  border-radius:28px;
-  background:#100D1B;
+  border-radius:24px;
+  background:#FFF8F2;
   box-shadow:0 25px 60px #29243F35,0 0 0 4px #FFFFFF;
   scrollbar-width:none;
 }
@@ -284,10 +323,172 @@ h1{
   min-height:100%;
   scroll-snap-align:start;
   scroll-snap-stop:always;
+  scroll-margin-top:84px;
   overflow:hidden;
-  background:#100D1B;
+  background:#FFF8F2;
   isolation:isolate;
 }
+
+/* ANSWER PRESENTATION */
+.answer-slide {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: visible;
+  background: linear-gradient(145deg, #F5EEFF, #FFF0F5 55%, #F0FFF8);
+  padding: 24px 20px 32px;
+  color: #29243F;
+}
+
+.answer-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+
+.answer-label,
+.answer-count{
+  display:inline-block;
+  padding:7px 11px;
+  border-radius:30px;
+  background:#FFFFFFC9;
+  color:#7056C9;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.7px;
+}
+
+.answer-slide h2{
+  font-size:25px;
+  line-height:1.2;
+  margin:17px 0 9px;
+}
+
+.answer-topic{
+  font-size:12px;
+  font-weight:750;
+  color:#8068F0;
+  margin:0 0 12px;
+}
+
+.answer-intro{
+  background:#FFFFFFD9;
+  border-radius:15px;
+  padding:13px;
+  font-size:13px;
+  line-height:1.65;
+  color:#514A66;
+  margin:0 0 14px;
+}
+
+.answer-section{
+  background:#FFFFFFD9;
+  border:1px solid #FFFFFF;
+  border-radius:16px;
+  padding:14px;
+  margin:12px 0;
+}
+
+.answer-section h3,
+.answer-example h3{
+  font-size:15px;
+  margin:0 0 9px;
+}
+
+.answer-section p,
+.answer-example p,
+.answer-takeaway p{
+  font-size:12.5px;
+  line-height:1.6;
+  color:#514A66;
+  margin:6px 0;
+}
+
+.answer-keywords{
+  margin-top:15px;
+}
+
+.answer-keywords strong,
+.answer-example strong,
+.answer-takeaway strong{
+  display:block;
+  font-size:10px;
+  letter-spacing:1px;
+  color:#7056C9;
+  margin-bottom:9px;
+}
+
+.answer-keyword-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+
+.answer-keyword-list span{
+  background:#E9DEFF;
+  color:#57429B;
+  border-radius:20px;
+  padding:6px 10px;
+  font-size:11px;
+  font-weight:700;
+}
+
+.answer-diagram{
+  margin:14px 0;
+  padding:10px;
+  background:#FFFFFFD9;
+  border-radius:15px;
+  overflow:hidden;
+}
+
+.answer-diagram svg{
+  width:100%;
+  height:auto;
+  display:block;
+}
+
+.answer-example,
+.answer-takeaway{
+  background:#FFFFFFD9;
+  border-radius:15px;
+  padding:13px;
+  margin-top:12px;
+}
+
+.answer-source{
+  font-size:11px;
+  color:#706982;
+  margin-top:14px;
+}
+
+.answer-slide .js-watch-reel{
+  display:flex;
+  width:100%;
+  margin-top:18px;
+}
+
+.answers-area {
+  width: 100%;
+  margin: 20px 0 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.answers-area .answer-slide {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  border-radius: 24px;
+  box-shadow: 0 12px 35px #29243F18;
+}
+
+/* REEL VIDEO STAGE */
 
 .reel video{
   position:absolute;
@@ -295,7 +496,7 @@ h1{
   width:100%;
   height:100%;
   object-fit:cover;
-  background:#100D1B;
+  background:#FFF8F2;
 }
 
 .reel-stage{position:absolute;inset:0;}
@@ -314,13 +515,7 @@ h1{
   flex-direction:column;
   justify-content:space-between;
   padding:16px;
-  background:linear-gradient(
-    180deg,
-    #00000070 0%,
-    transparent 24%,
-    transparent 52%,
-    #000000DB 100%
-  );
+  background:linear-gradient(180deg, rgba(233,222,255,0.55) 0%, rgba(255,248,242,0) 24%, rgba(255,248,242,0) 52%, rgba(255,248,242,0.72) 100%);
   pointer-events:none;
 }
 
@@ -335,20 +530,20 @@ h1{
 }
 
 .reel-index{
-  background:#29243FBB;
+  background:#E9DEFF;
   border:1px solid #FFFFFF55;
   border-radius:999px;
   padding:7px 11px;
-  color:#fff;
+  color:#29243F;
   backdrop-filter:blur(8px);
 }
 
 .reel-topic{
-  background:#8B75FFDD;
-  border:1px solid #FFFFFF66;
+  background:#E9DEFF;
+  border:1px solid #8B75FF66;
   border-radius:999px;
   padding:7px 11px;
-  color:#fff;
+  color:#29243F;
   max-width:60%;
   overflow:hidden;
   text-overflow:ellipsis;
@@ -371,8 +566,8 @@ h1{
   padding:0;
   border-radius:50%;
   border:1px solid #FFFFFF55;
-  background:#29243FBB;
-  color:#fff;
+  background:#E9DEFF;
+  color:#29243F;
   display:grid;
   place-items:center;
   font-size:16px;
@@ -382,53 +577,27 @@ h1{
   transition:transform .15s ease,background .15s ease;
 }
 
-.fs-btn:hover{background:var(--purple);transform:scale(1.06);}
-.fs-btn:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.fs-btn:hover{background:var(--purple);color:#fff;transform:scale(1.06);}
+.fs-btn:focus-visible{outline:2px solid var(--purple);outline-offset:2px;}
+.fs-btn svg,.rail button svg,.rail a svg{width:19px;height:19px;display:block;}
+.icon-pause,.icon-sound-on,.icon-exit{display:none;}
+body.sound-on .icon-sound-on{display:block;}
+body.sound-on .icon-sound-off{display:none;}
+.reel.is-playing .icon-pause{display:block;}
+.reel.is-playing .icon-play{display:none;}
+body.fs-mode .icon-exit{display:block;}
+body.fs-mode .icon-enter{display:none;}
 
 .reel-bottom{
+  position:absolute;
+  left:16px;
+  right:16px;
+  bottom:24px;
   display:flex;
   align-items:flex-end;
-  justify-content:space-between;
+  justify-content:flex-end;
   gap:12px;
-}
-
-.reel-copy{min-width:0;}
-
-.reel-copy h2{
-  font-size:23px;
-  line-height:1.15;
-  margin:0 0 7px;
-  letter-spacing:-.4px;
-  color:#fff;
-  text-shadow:0 2px 18px #00000080;
-}
-
-.reel-copy p{
-  margin:0 0 11px;
-  font-size:12.5px;
-  line-height:1.5;
-  color:#FFFFFFE8;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
-}
-
-.reel-meta{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  font-size:10px;
-  font-weight:800;
-}
-
-.reel-meta span{
-  background:#29243FCC;
-  border:1px solid #FFFFFF44;
-  color:#fff;
-  border-radius:999px;
-  padding:6px 9px;
-  backdrop-filter:blur(6px);
+  pointer-events:none;
 }
 
 .rail{
@@ -443,8 +612,8 @@ h1{
   height:43px;
   border-radius:50%;
   border:1px solid #FFFFFF55;
-  background:#29243FCC;
-  color:#fff;
+  background:#E9DEFF;
+  color:#29243F;
   display:grid;
   place-items:center;
   cursor:pointer;
@@ -456,6 +625,7 @@ h1{
 
 .rail button:hover,.rail a:hover{
   background:var(--purple);
+  color:#fff;
   transform:scale(1.07);
 }
 
@@ -478,6 +648,19 @@ h1{
   border-radius:99px;
 }
 
+/* AUTO-HIDE PLAYER CONTROLS */
+
+.reel-top,
+.reel .rail{
+  transition:opacity .25s ease;
+}
+
+.reel.ui-hidden .reel-top,
+.reel.ui-hidden .rail{
+  opacity:0;
+  pointer-events:none;
+}
+
 /* EMPTY REEL */
 
 .reel-empty{
@@ -490,23 +673,23 @@ h1{
   gap:14px;
   padding:26px;
   text-align:center;
-  color:#fff;
+  color:#29243F;
   background:
     radial-gradient(circle at 15% 15%,#FF83B755,transparent 35%),
     radial-gradient(circle at 90% 85%,#FFC85755,transparent 35%),
-    linear-gradient(145deg,#5140A5,#30264F 65%,#29243F);
+    linear-gradient(145deg,#E9DEFF,#D9F5EA 65%,#FFF8F2);
 }
 
 .reel-empty h3{font-size:21px;margin:0;line-height:1.2;}
-.reel-empty p{margin:0;font-size:12.5px;color:#FFFFFFD9;line-height:1.6;}
+.reel-empty p{margin:0;font-size:12.5px;color:#4A4658;line-height:1.6;}
 
 .reel-empty .badge{
   font-size:10px;
   font-weight:900;
   letter-spacing:1.4px;
-  color:#fff;
-  background:#FFFFFF20;
-  border:1px solid #FFFFFF55;
+  color:#5F3DF5;
+  background:#FFFFFF;
+  border:1px solid #E9DEFF;
   padding:8px 13px;
   border-radius:999px;
 }
@@ -536,6 +719,11 @@ body.fs-mode .reel{
   background:#05040C;
 }
 
+body.fs-mode .answers-area .answer-slide{
+  max-width:100%;
+  margin:0;
+}
+
 body.fs-mode .reel-stage,
 body.fs-mode .reel-empty{
   position:relative;
@@ -558,6 +746,9 @@ body.fs-mode .reel-empty{
 }
 
 body.fs-mode .reel-overlay{padding:22px;}
+
+.reel:fullscreen{background:#29243F;}
+.reel::backdrop,.reel-stage::backdrop{background:#29243F;}
 
 @media(max-width:520px){
   body.fs-mode .reel-overlay{padding:14px;}
@@ -722,7 +913,6 @@ body.fs-mode .reel-overlay{padding:22px;}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));}
   .feed-head{margin-top:27px;}
   .feed{height:76svh;min-height:480px;border-radius:23px;}
-  .reel-copy h2{font-size:20px;}
   .card{padding:16px;}
 }
 
@@ -737,8 +927,8 @@ body.fs-mode .reel-overlay{padding:22px;}
 <nav class="nav">
   <a class="brand" href="/">areel.</a>
   <div class="nav-actions">
-    <span class="chip">ðŸŽ¬ <strong>{{ document.ready_count }}</strong>/{{ document.reels|length }} videos ready</span>
-    <a class="chip" href="/">ï¼‹ New PDF</a>
+    <span class="chip">📊 <strong>{{ document.ready_count }}</strong>/{{ document.reels|length }} videos ready</span>
+    <a class="chip" href="/">＋ New PDF</a>
   </div>
 </nav>
 
@@ -749,43 +939,152 @@ body.fs-mode .reel-overlay{padding:22px;}
   {% endfor %}
 
   <section class="hero">
-    <div class="eyebrow">âœ¨ YOUR PDF. REIMAGINED.</div>
+    <div class="eyebrow">✨ YOUR PDF. REIMAGINED.</div>
     <h1>{{ document.filename }}</h1>
     <p class="sub">
+      {% if document.reels %}
       {{ document.reels|length }} concept reels built from {{ document.total_pages }} pages.
       Every reel is a real MP4: narrated, captioned, vertical, and rendered locally on this machine.
+      {% else %}
+      {{ document.readable_pages }} of {{ document.total_pages }} pages have readable text.
+      Your concept reels are being designed now — no need to wait on this screen.
+      {% endif %}
     </p>
 
+    {% if document.reels %}
     <div class="stats">
       <div class="stat"><b>{{ document.reels|length }}</b><span>CONCEPT REELS</span></div>
       <div class="stat"><b>{{ document.ready_count }}</b><span>MP4 RENDERED</span></div>
       <div class="stat"><b>{{ document.coverage.coverage_status|upper }}</b><span>CONTENT COVERAGE</span></div>
       <div class="stat"><b>{{ document.coverage.ai_calls }}</b><span>AI CALLS USED</span></div>
     </div>
+    {% endif %}
   </section>
 
+  {% if document.reels %}
   <div class="feed-head">
     <div>
-      <h2 class="feed-title">â–¶ Watch the feed</h2>
-      <p class="feed-note">Scroll, swipe or use â†‘ â†“ to move between concepts.</p>
+      <h2 class="feed-title"><span class="feed-play" aria-hidden="true">▶</span>Watch the feed</h2>
+      <p class="feed-note">Scroll, swipe or use ↑ ↓ to move between reels.</p>
     </div>
     <div style="display:flex;gap:9px;flex-wrap:wrap;">
-      <button class="btn btn-ghost" id="render-all">âš¡ Render all videos</button>
-      <button class="btn btn-ghost" id="sound-toggle">ðŸ”Š Sound on</button>
+      {% if quick_ready %}
+      <a class="btn btn-primary" href="/quick-check/{{ document.id }}">Quick Check{% if quick_progress and quick_progress.earned %} · {{ quick_progress.earned }}/{{ quick_progress.total }} ★{% endif %}</a>
+      {% endif %}
+      <button class="btn btn-ghost" id="render-all">⚡ Render all videos</button>
+      <button class="btn btn-ghost" id="sound-toggle">🔊 Sound on</button>
     </div>
   </div>
 
   <div class="render-bar" id="render-bar">
-    <span class="render-label" id="render-label">Renderingâ€¦</span>
-    <div class="render-track"><div class="render-fill" id="render-fill"></div></div>
+    <span class="render-label" id="render-label">Rendering…</span>
+    <div class="render-track">
+      <div class="render-fill" id="render-fill"></div>
+    </div>
     <span class="render-label" id="render-percent">0%</span>
   </div>
 
-  <div class="player-shell">
+  <!-- SEPARATE ANSWER PRESENTATION SECTION -->
+  <section class="answers-area" id="answers-area">
+    {% for reel in document.reels %}
+    {% set concept = learning.concepts[loop.index0] if learning and learning.concepts else none %}
 
+    {% if concept and concept.answer %}
+    <article class="answer-slide" id="answer-{{ reel.index }}">
+      <div class="answer-header">
+        <span class="answer-label">EXAM-READY NOTES</span>
+        <span class="answer-count">
+          {{ "%02d"|format(loop.index) }} / {{ "%02d"|format(document.reels|length) }}
+        </span>
+      </div>
+
+      <h2>{{ concept.answer.title }}</h2>
+
+      {% if concept.answer.topic %}
+      <p class="answer-topic">{{ concept.answer.topic }}</p>
+      {% endif %}
+
+      {% if concept.answer.intro %}
+      <div class="answer-intro">
+        {{ concept.answer.intro }}
+      </div>
+      {% endif %}
+
+      {% if concept.diagram %}
+      <div class="answer-diagram">
+        {{ concept.diagram|safe }}
+      </div>
+      {% endif %}
+
+      {% for section in concept.answer.sections %}
+      <section class="answer-section">
+        <h3>{{ section.heading or section.label }}</h3>
+        {% for point in section.points %}
+        <p>{{ point }}</p>
+        {% endfor %}
+      </section>
+      {% endfor %}
+
+      {% if concept.answer.keywords %}
+      <div class="answer-keywords">
+        <strong>KEYWORDS</strong>
+        <div class="answer-keyword-list">
+          {% for keyword in concept.answer.keywords %}
+          <span>{{ keyword }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if concept.answer.example %}
+      <div class="answer-example">
+        <strong>EXAMPLE</strong>
+        {% for example_section in concept.answer.example %}
+          {% if example_section.heading %}
+          <h3>{{ example_section.heading }}</h3>
+          {% endif %}
+          {% for point in example_section.points %}
+          <p>{{ point }}</p>
+          {% endfor %}
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if concept.answer.takeaway %}
+      <div class="answer-takeaway">
+        <strong>REMEMBER</strong>
+        {% for item in concept.answer.takeaway %}
+        <p>{{ item }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if concept.answer.pages %}
+      <p class="answer-source">
+        Source: PDF page{{ 's' if concept.answer.pages|length != 1 else '' }}
+        {{ concept.answer.pages|join(', ') }}
+      </p>
+      {% endif %}
+
+      <button class="btn btn-primary js-watch-reel"
+              type="button"
+              data-target="reel-{{ reel.index }}">
+        Watch Reel →
+      </button>
+    </article>
+    {% endif %}
+
+    {% endfor %}
+  </section>
+
+  <!-- ORIGINAL REEL PLAYER -->
+  <div class="player-shell">
     <div class="feed" id="feed">
+
       {% for reel in document.reels %}
-      <article class="reel" id="reel-{{ reel.index }}" data-index="{{ reel.index }}">
+
+      <article class="reel feed-item" id="reel-{{ reel.index }}" data-index="{{ reel.index }}"
+               data-scene-durations='{{ reel.scene_durations|tojson }}'>
 
         {% if reel.ready %}
         <div class="reel-stage">
@@ -803,25 +1102,16 @@ body.fs-mode .reel-overlay{padding:22px;}
                         type="button"
                         aria-label="Enter fullscreen"
                         aria-pressed="false"
-                        title="Enter fullscreen">â›¶</button>
+                        title="Enter fullscreen"><svg class="icon-enter" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm16 0v6h-6v-2h4v-4h2z"/></svg><svg class="icon-exit" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 4v6H4V8h4V4h2zm10 0v6h-2V6h-4V4h6zM4 14h6v6H8v-4H4v-2zm16 0v2h-4v4h-2v-6h6z"/></svg></button>
               </div>
             </div>
 
             <div class="reel-bottom">
-              <div class="reel-copy">
-                <h2>{{ reel.title }}</h2>
-                <p>{{ reel.hook }}</p>
-                <div class="reel-meta">
-                  <span>ðŸ“„ PDF p. {{ reel.source_pages|join(', ') }}</span>
-                  {% if reel.duration %}<span>{{ "%.1f"|format(reel.duration) }}s</span>{% endif %}
-                  <span>{{ reel.beat_count }} scenes</span>
-                </div>
-              </div>
-
               <div class="rail">
-                <button class="js-mute" type="button" aria-label="Toggle sound" title="Sound">ðŸ”‡</button>
-                <button class="js-replay" type="button" aria-label="Replay" title="Replay">â†º</button>
-                <a href="{{ reel.video_url }}" download aria-label="Download MP4" title="Download MP4">â¤“</a>
+                <button class="js-playpause" type="button" aria-label="Play or pause" title="Play / pause"><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+                <button class="js-mute" type="button" aria-label="Toggle sound" title="Sound"><svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.5-2.5-1.4-1.4-2.5 2.5-2.5-2.5-1.4 1.4L13.8 12l-2.5 2.5 1.4 1.4 2.5-2.5 2.5 2.5 1.4-1.4L16.6 12z"/></svg><svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+                <button class="js-replay" type="button" aria-label="Replay" title="Replay"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+                <a href="{{ reel.video_url }}" download aria-label="Download MP4" title="Download MP4"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11 3h2v10.2l3.6-3.6 1.4 1.4L12 17l-6-6 1.4-1.4L11 13.2V3zM5 19h14v2H5z"/></svg></a>
               </div>
             </div>
           </div>
@@ -837,7 +1127,7 @@ body.fs-mode .reel-overlay{padding:22px;}
           <button class="btn btn-primary js-render" data-index="{{ reel.index }}" type="button">
             Generate this video
           </button>
-          <p style="font-size:11px;color:#ffffff99;">{{ reel.beat_count }} scenes Â· PDF p. {{ reel.source_pages|join(', ') }}</p>
+          <p style="font-size:11px;color:#6B657D;">{{ reel.beat_count }} scenes · PDF p. {{ reel.source_pages|join(', ') }}</p>
         </div>
         {% endif %}
 
@@ -848,20 +1138,7 @@ body.fs-mode .reel-overlay{padding:22px;}
     <aside class="side">
 
       <section class="card">
-        <h3>ðŸŽ¬ What you are watching</h3>
-        <p>
-          Each concept is one vertical MP4: a hook, a definition, a mechanism, a formula or
-          comparison, an example and a takeaway â€” with AI narration and word-synced captions.
-        </p>
-        <ul class="list" style="margin-top:12px;">
-          <li><span class="dot ok"></span>Rendered locally with Pillow + ffmpeg (no browser capture)</li>
-          <li><span class="dot ok"></span>1080Ã—1920, H.264 + AAC, playable anywhere</li>
-          <li><span class="dot ok"></span>Download any reel from the â¤“ button</li>
-        </ul>
-      </section>
-
-      <section class="card">
-        <h3>ðŸ“Š Honest coverage</h3>
+        <h3>📊 Honest coverage</h3>
         <div class="cover-grid">
           <div class="cover-cell">
             <b>{{ document.coverage.pages_covered|length }}</b>
@@ -884,12 +1161,24 @@ body.fs-mode .reel-overlay{padding:22px;}
             <span>CONCEPTS IDENTIFIED</span>
           </div>
           <div class="cover-cell">
-            <b>{{ document.coverage.concepts_represented|length }}</b>
-            <span>CONCEPTS REPRESENTED</span>
+            <b>{{ document.coverage.concepts_taught|length }}</b>
+            <span>CONCEPTS TAUGHT</span>
           </div>
           <div class="cover-cell">
             <b>{{ document.coverage.concepts_missing|length }}</b>
             <span>CONCEPTS MISSING</span>
+          </div>
+          <div class="cover-cell">
+            <b>{{ document.coverage.reels_dropped|length }}</b>
+            <span>REELS DROPPED</span>
+          </div>
+          <div class="cover-cell">
+            <b>{{ document.coverage.ai_calls }}</b>
+            <span>AI CALLS</span>
+          </div>
+          <div class="cover-cell">
+            <b>{{ document.coverage.cache_hits }}</b>
+            <span>CACHE HITS</span>
           </div>
         </div>
 
@@ -897,10 +1186,58 @@ body.fs-mode .reel-overlay{padding:22px;}
           {{ document.coverage.coverage_status|upper }} CONTENT COVERAGE
         </p>
 
+        {% if document.coverage.storyboard_source == 'cache' %}
+        <p style="margin-top:6px;font-size:11.5px;">
+          ♻️ Reused the cached storyboard for this PDF — no AI credits were spent.
+        </p>
+        {% elif document.coverage.storyboard_source == 'generated' %}
+        <p style="margin-top:6px;font-size:11.5px;">
+          ✨ Storyboard generated from this PDF's extracted text.
+        </p>
+        {% endif %}
+
+        {% if document.coverage.concepts_missing %}
+        <div class="warn-box">
+          Not taught by any reel: {{ document.coverage.concepts_missing[:8]|join(', ') }}{% if document.coverage.concepts_missing|length > 8 %} and {{ document.coverage.concepts_missing|length - 8 }} more{% endif %}.
+          They are listed here instead of being counted as covered.
+        </div>
+        {% endif %}
+
+        {% if document.coverage.reels_dropped_detail %}
+        <div class="warn-box">
+          {{ document.coverage.reels_dropped_detail|length }} reel(s) could not be built and are reported, not faked:
+          {% for item in document.coverage.reels_dropped_detail[:6] %}
+          <br>· {{ item.title }} — {{ item.reason }}
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if document.coverage.fallback_reels %}
+        <div class="warn-box">
+          Built by the safe local fallback because an AI call failed: {{ document.coverage.fallback_reels|join(', ') }}.
+          These use only sentences taken from the extracted page text.
+        </div>
+        {% endif %}
+
+        {% if document.coverage.invalid_beats or document.coverage.beats_truncated %}
+        <div class="warn-box">
+          Repairs applied: {{ document.coverage.invalid_beats }} invalid or repeated beat(s) removed,
+          {{ document.coverage.beats_truncated }} beat(s) trimmed to stay inside the per-reel limit.
+          Hooks and takeaways are never trimmed.
+        </div>
+        {% endif %}
+
+        {% if document.coverage.reels_without_pages %}
+        <div class="warn-box">
+          These reels could not be tied to a source page: {{ document.coverage.reels_without_pages|join(', ') }}.
+          The page reference is left blank rather than invented.
+        </div>
+        {% endif %}
+
         {% if document.coverage.pages_missing %}
         <div class="warn-box">
           Pages {{ document.coverage.pages_missing|join(', ') }} did not produce a reel.
-          This is reported instead of hidden â€” those pages may be figures, tables or
+          This is reported instead of hidden — those pages may be figures, tables or
           front matter that the text extractor could not turn into a concept.
         </div>
         {% endif %}
@@ -919,7 +1256,7 @@ body.fs-mode .reel-overlay{padding:22px;}
 
       {% if document.coverage.topics %}
       <section class="card">
-        <h3>ðŸ§  Topics detected</h3>
+        <h3>🧠 Topics detected</h3>
         <div class="recents">
           {% for topic in document.coverage.topics[:12] %}
           <span class="chip">{{ topic }}</span>
@@ -929,18 +1266,58 @@ body.fs-mode .reel-overlay{padding:22px;}
       {% endif %}
 
       <section class="card">
-        <h3>âš™ï¸ Rebuild</h3>
+        <h3>⚙️ Rebuild</h3>
         <p>Failed or missing renders can be retried safely. Finished videos are cached by content hash and are never re-encoded or re-paid for.</p>
         <div class="recents" style="margin-top:12px;">
-          <button class="btn btn-ghost" id="render-failed">â†» Retry missing renders</button>
-          <a class="btn btn-ghost" href="/">ï¼‹ Upload another PDF</a>
+          <button class="btn btn-ghost" id="render-failed">↻ Retry missing renders</button>
+          <a class="btn btn-ghost" href="/">＋ Upload another PDF</a>
         </div>
       </section>
 
     </aside>
   </div>
 
-  <div class="hint">â†‘ â†“ to navigate Â· click a video to pause Â· ðŸ”Š for sound</div>
+  <div class="hint">↑ ↓ to navigate · click a video to pause · 🔊 for sound</div>
+
+  {% else %}
+
+  <section class="wait-panel {% if document.stage == 'error' %}wait-error{% endif %}">
+    {% if document.stage == 'error' %}
+    <h2>We couldn't finish this study pack</h2>
+    <p>{{ document.status_error or 'Storyboard generation failed.' }}</p>
+    <p class="wait-note">Your PDF was read, but the AI step did not complete. Upload it again, or retry this page in a moment.</p>
+    <div class="wait-steps">
+      <a class="btn btn-primary" href="/">Upload another PDF</a>
+      <a class="btn btn-ghost" href="/watch/{{ document.id }}">Retry this page</a>
+    </div>
+    {% if quick_ready %}
+    <div class="wait-cta">
+      <a class="btn btn-ghost" href="/quick-check/{{ document.id }}">Study with a Quick Check</a>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="wait-spinner" aria-hidden="true"></div>
+    <h2>Building your concept reels…</h2>
+    <p id="wait-detail">
+      {{ document.readable_pages }} of {{ document.total_pages }} pages have readable text.
+      AREEL is turning them into short, narrated lessons now.
+    </p>
+    <p class="wait-note">You can keep this page open. Rendering starts automatically, and this screen refreshes when the reels are ready.</p>
+    <div class="wait-steps">
+      <span class="wait-step active">1 · Read PDF</span>
+      <span class="wait-step">2 · Build reels</span>
+      <span class="wait-step">3 · Render videos</span>
+    </div>
+    {% if quick_ready %}
+    <div class="wait-cta">
+      <a class="btn btn-primary" href="/quick-check/{{ document.id }}">Start a Quick Check now</a>
+    </div>
+    <p class="wait-note">Questions are built from your PDF text, so you can study before the videos finish.</p>
+    {% endif %}
+    {% endif %}
+  </section>
+
+  {% endif %}
 
 </main>
 
@@ -948,61 +1325,132 @@ body.fs-mode .reel-overlay{padding:22px;}
 "use strict";
 
 const DOC_ID = "{{ document.id }}";
+const STAGE = {{ document.stage|tojson }};
 const feed = document.getElementById("feed");
 const videos = Array.from(document.querySelectorAll("video.reel-video"));
-const slides = Array.from(document.querySelectorAll(".reel"));
+const reelSlides = Array.from(document.querySelectorAll(".reel"));
+const feedItems = feed
+  ? Array.from(feed.querySelectorAll(".reel"))
+  : [];
 let soundOn = false;
+let activeVideoEl = null;
 
-/* PLAYBACK */
+/* PLAYBACK (SINGLE-VOICE GUARANTEE) */
 
-function pauseOthers(current) {
+function pauseAllVideos(except = null) {
   videos.forEach(video => {
-    if (video !== current) video.pause();
+    if (video !== except) {
+      video.pause();
+      video.muted = true;
+    }
   });
 }
 
 function playSlide(slide) {
-  const video = slide.querySelector("video.reel-video");
-  if (!video) return;
-  pauseOthers(video);
+  const video = slide ? slide.querySelector("video.reel-video") : null;
+  if (!video) {
+    activeVideoEl = null;
+    pauseAllVideos();
+    return;
+  }
+
+  activeVideoEl = video;
+  pauseAllVideos(video);
+  video.muted = !soundOn;
+
   const promise = video.play();
-  if (promise && promise.catch) promise.catch(() => {});
+  if (promise && promise.then) {
+    promise.then(() => {
+      if (activeVideoEl !== video) {
+        video.pause();
+        video.muted = true;
+      }
+    }).catch(() => {});
+  }
 }
 
 if ("IntersectionObserver" in window && feed) {
   const observer = new IntersectionObserver(entries => {
+    let topEntry = null;
     entries.forEach(entry => {
-      if (entry.isIntersecting && entry.intersectionRatio > 0.55) {
-        playSlide(entry.target);
-        history.replaceState(null, "", "#reel-" + entry.target.dataset.index);
+      if (entry.isIntersecting && entry.intersectionRatio > 0.6) {
+        if (!topEntry || entry.intersectionRatio > topEntry.intersectionRatio) {
+          topEntry = entry;
+        }
       } else {
         const video = entry.target.querySelector("video.reel-video");
-        if (video) video.pause();
+        if (video) {
+          video.pause();
+          video.muted = true;
+          if (activeVideoEl === video) activeVideoEl = null;
+        }
       }
     });
-  }, { root: feed, threshold: [0, 0.55, 0.9] });
 
-  slides.forEach(slide => observer.observe(slide));
+    if (topEntry) {
+      playSlide(topEntry.target);
+      if (topEntry.target.id) {
+        history.replaceState(null, "", "#" + topEntry.target.id);
+      }
+    }
+  }, { root: feed, threshold: [0, 0.6, 0.9] });
+
+  feedItems.forEach(item => observer.observe(item));
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseAllVideos();
+});
+
+/* WATCH REEL BUTTON ON NOTES SLIDES */
+
+document.querySelectorAll(".js-watch-reel").forEach(button => {
+  button.addEventListener("click", () => {
+    const targetId = button.dataset.target;
+    const targetEl = targetId ? document.getElementById(targetId) : null;
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+});
+
+/* VIDEO CONTROLS */
 
 videos.forEach(video => {
   const slide = video.closest(".reel");
   const bar = slide.querySelector(".video-progress i");
   const muteButton = slide.querySelector(".js-mute");
   const replayButton = slide.querySelector(".js-replay");
+  const playPauseButton = slide.querySelector(".js-playpause");
 
   video.addEventListener("timeupdate", () => {
     if (!video.duration || !bar) return;
     bar.style.width = (video.currentTime / video.duration) * 100 + "%";
   });
 
+  video.addEventListener("play", () => {
+    activeVideoEl = video;
+    pauseAllVideos(video);
+    video.muted = !soundOn;
+    slide.classList.add("is-playing");
+  });
+
+  video.addEventListener("pause", () => slide.classList.remove("is-playing"));
+
   video.addEventListener("click", () => {
     if (video.paused) video.play().catch(() => {});
     else video.pause();
   });
 
+  if (playPauseButton) {
+    playPauseButton.addEventListener("click", event => {
+      event.stopPropagation();
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    });
+  }
+
   if (muteButton) {
-    muteButton.textContent = soundOn ? "ðŸ”Š" : "ðŸ”‡";
     muteButton.addEventListener("click", event => {
       event.stopPropagation();
       setSound(!soundOn);
@@ -1020,36 +1468,59 @@ videos.forEach(video => {
 
 function setSound(enabled) {
   soundOn = enabled;
-  videos.forEach(video => { video.muted = !enabled; });
-  document.querySelectorAll(".js-mute").forEach(button => {
-    button.textContent = enabled ? "ðŸ”Š" : "ðŸ”‡";
+  const current = activeVideo();
+  videos.forEach(video => {
+    video.muted = !(enabled && video === current);
   });
+  document.body.classList.toggle("sound-on", enabled);
   const toggle = document.getElementById("sound-toggle");
-  if (toggle) toggle.textContent = enabled ? "ðŸ”ˆ Sound off" : "ðŸ”Š Sound on";
+  if (toggle) toggle.textContent = enabled ? "🔈 Sound off" : "🔊 Sound on";
 }
 
 const soundToggle = document.getElementById("sound-toggle");
 if (soundToggle) {
   soundToggle.addEventListener("click", () => {
     setSound(!soundOn);
-    const active = slides.find(slide => slide.getBoundingClientRect().top >= -40);
-    if (soundOn && active) playSlide(active);
+    const active = activeItem();
+    if (soundOn && active && active.classList.contains("reel")) playSlide(active);
   });
 }
 
 /* NAVIGATION */
 
-function goTo(offset) {
-  const current = slides.findIndex(slide => {
-    const rect = slide.getBoundingClientRect();
-    const feedRect = feed.getBoundingClientRect();
-    return Math.abs(rect.top - feedRect.top) < feedRect.height * 0.5;
+function activeItem() {
+  if (!feed) return feedItems[0] || null;
+  const feedRect = feed.getBoundingClientRect();
+  const centre = feedRect.top + feedRect.height / 2;
+  let best = null;
+  let bestDistance = Infinity;
+  feedItems.forEach(item => {
+    const rect = item.getBoundingClientRect();
+    const distance = Math.abs((rect.top + rect.height / 2) - centre);
+    if (distance < bestDistance) { best = item; bestDistance = distance; }
   });
-  const target = slides[Math.max(0, Math.min(slides.length - 1, (current < 0 ? 0 : current) + offset))];
+  return best;
+}
+
+function activeVideo() {
+  const item = activeItem();
+  return item ? item.querySelector("video.reel-video") : null;
+}
+
+function goTo(offset) {
+  const current = feedItems.indexOf(activeItem());
+  const target = feedItems[Math.max(0, Math.min(feedItems.length - 1, (current < 0 ? 0 : current) + offset))];
   if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function isTypingTarget(target) {
+  if (!target) return false;
+  const tag = (target.tagName || "").toUpperCase();
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable === true;
+}
+
 document.addEventListener("keydown", event => {
+  if (isTypingTarget(event.target)) return;
   if (event.key === "ArrowDown" || event.key === "PageDown") {
     event.preventDefault();
     goTo(1);
@@ -1059,13 +1530,37 @@ document.addEventListener("keydown", event => {
     goTo(-1);
   }
   if (event.key === " ") {
-    const video = document.querySelector("video.reel-video");
+    const video = activeVideo();
     if (video) {
       event.preventDefault();
-      video.paused ? video.play().catch(() => {}) : video.pause();
+      if (video.paused) video.play().catch(() => {}); else video.pause();
     }
   }
 });
+
+/* AUTO-HIDE CONTROLS */
+
+let uiHideTimer = null;
+
+function setControlsHidden(hidden) {
+  reelSlides.forEach(slide => slide.classList.toggle("ui-hidden", hidden));
+}
+
+function scheduleUiHide() {
+  if (uiHideTimer) clearTimeout(uiHideTimer);
+  uiHideTimer = setTimeout(() => setControlsHidden(true), 2000);
+}
+
+function pokeUi() {
+  setControlsHidden(false);
+  scheduleUiHide();
+}
+
+["mousemove", "touchstart", "pointerdown"].forEach(name => {
+  document.addEventListener(name, pokeUi, { passive: true });
+});
+
+if (feed) feed.addEventListener("click", scheduleUiHide);
 
 /* FULLSCREEN */
 
@@ -1088,27 +1583,32 @@ function syncFullscreenUi() {
   document.body.classList.toggle("fs-mode", active);
 
   fullscreenButtons.forEach(button => {
-    button.textContent = active ? "â¤¡" : "â›¶";
     button.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
     button.setAttribute("title", active ? "Exit fullscreen" : "Enter fullscreen");
     button.setAttribute("aria-pressed", active ? "true" : "false");
   });
 }
 
-function enterFullscreen() {
-  if (!feed || isExpanded()) return;
+function fsTarget(slide) {
+  return slide || activeItem() || feed;
+}
+
+function enterFullscreen(slide) {
+  const target = fsTarget(slide);
+  if (!target || isExpanded()) return;
 
   cssExpanded = true;
   syncFullscreenUi();
+  pokeUi();
 
-  const request = feed.requestFullscreen ||
-                  feed.webkitRequestFullscreen ||
-                  feed.msRequestFullscreen;
+  const request = target.requestFullscreen ||
+                  target.webkitRequestFullscreen ||
+                  target.msRequestFullscreen;
 
   if (!request) return;
 
   try {
-    const result = request.call(feed);
+    const result = request.call(target);
     if (result && typeof result.catch === "function") {
       result.catch(() => {});
     }
@@ -1136,15 +1636,15 @@ function exitFullscreen() {
   syncFullscreenUi();
 }
 
-function toggleFullscreen() {
+function toggleFullscreen(slide) {
   if (isExpanded()) exitFullscreen();
-  else enterFullscreen();
+  else enterFullscreen(slide);
 }
 
 fullscreenButtons.forEach(button => {
   button.addEventListener("click", event => {
     event.stopPropagation();
-    toggleFullscreen();
+    toggleFullscreen(button.closest(".reel"));
   });
 });
 
@@ -1155,9 +1655,24 @@ fullscreenButtons.forEach(button => {
   });
 });
 
+document.addEventListener("dblclick", event => {
+  const target = event.target;
+  if (!target || target.closest("button") || target.closest("a") || target.closest(".rail")) return;
+  if (target.closest(".reel") || target.closest("video")) {
+    toggleFullscreen(target.closest(".reel"));
+  }
+});
+
 document.addEventListener("keydown", event => {
+  if (isTypingTarget(event.target)) return;
   if (event.key === "Escape" && cssExpanded && !fsElement()) {
     exitFullscreen();
+  }
+  if (event.key.toLowerCase() === "f" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const current = activeItem();
+    if (current && current.classList.contains("reel")) {
+      toggleFullscreen(current);
+    }
   }
 });
 
@@ -1172,12 +1687,13 @@ let poller = null;
 
 function showProgress(job) {
   if (!job || job.status === "idle") return;
+  if (!renderBar) return;
 
   renderBar.classList.add("on");
   renderFill.style.width = (job.percent || 0) + "%";
   renderPercent.textContent = (job.percent || 0) + "%";
 
-  const title = job.current_title ? ` Â· ${job.current_title}` : "";
+  const title = job.current_title ? ` · ${job.current_title}` : "";
   const position = job.total
     ? ` (${Math.min(job.completed + 1, job.total)}/${job.total})`
     : "";
@@ -1200,8 +1716,12 @@ function poll(jobId) {
         poller = null;
 
         renderLabel.textContent = job.status === "failed"
-          ? "Render failed â€” retry below"
-          : "Done â€” reloading";
+          ? "Render failed — retry below"
+          : "✓ All videos ready — reloading";
+
+        if (job.status !== "failed") {
+          document.title = "✓ Ready · AREEL";
+        }
 
         setTimeout(() => window.location.reload(), 900);
       }
@@ -1213,7 +1733,7 @@ function poll(jobId) {
 
 async function startRender(index) {
   renderBar.classList.add("on");
-  renderLabel.textContent = "Starting renderâ€¦";
+  renderLabel.textContent = "Starting render…";
   renderFill.style.width = "2%";
   renderPercent.textContent = "0%";
 
@@ -1241,7 +1761,7 @@ async function startRender(index) {
 document.querySelectorAll(".js-render").forEach(button => {
   button.addEventListener("click", () => {
     button.disabled = true;
-    button.textContent = "Renderingâ€¦";
+    button.textContent = "Rendering…";
     startRender(Number(button.dataset.index));
   });
 });
@@ -1275,6 +1795,37 @@ if (renderFailed) {
     if (target) target.scrollIntoView({ block: "start" });
   }
 })();
+
+/* STUDY WHILE YOU WAIT */
+
+const waitStartedAt = Date.now();
+
+async function pollDocumentStatus() {
+  try {
+    const response = await fetch(`/document/${DOC_ID}/status`, { cache: "no-store" });
+    if (!response.ok) throw new Error("status " + response.status);
+    const data = await response.json();
+
+    if (data.stage === "ready" || (data.reels && data.reels > 0) || data.stage === "error") {
+      window.location.reload();
+      return;
+    }
+
+    const detail = document.getElementById("wait-detail");
+    if (detail) {
+      const seconds = Math.max(1, Math.round((Date.now() - waitStartedAt) / 1000));
+      detail.textContent = "Still reading and designing your lessons… " + seconds + "s";
+    }
+  } catch (error) {
+    console.warn("document status poll failed", error);
+  }
+  setTimeout(pollDocumentStatus, 2000);
+}
+
+if (STAGE === "storyboarding") {
+  document.title = "Building reels… · AREEL";
+  pollDocumentStatus();
+}
 </script>
 
 </body>

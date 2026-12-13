@@ -1,7 +1,7 @@
 """Drawing toolkit: palettes, fonts, easing and Pillow primitives.
 
-The visual identity is a dark, vivid "short video" look: a deep gradient base,
-drifting colour blobs, glass panels, big bold type and a bright accent.
+The visual identity is a pastel Candy look: light gradient backgrounds,
+soft pastel panels and dark readable text.
 """
 
 import math
@@ -12,34 +12,43 @@ import unicodedata
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 # ------------------------------------------------------------------- palettes
+# Pastel Candy theme (see config / style.css). Dark text on light pastel
+# backgrounds keeps readability while staying cheerful.
 PALETTES = {
     "violet": {
-        "bg": "#0B0718", "bg2": "#1B1038", "accent": "#8B5CF6", "accent2": "#F472B6",
-        "glow": "#6D28D9", "text": "#FFFFFF", "muted": "#C4B5FD", "panel": "#160E2E",
+        "bg": "#E9DEFF", "bg2": "#F3EEFF", "accent": "#8B75FF", "accent2": "#FF83B7",
+        "deep": "#5F3DF5", "deep2": "#C2185B",
+        "glow": "#8B75FF", "text": "#29243F", "muted": "#5A5470", "panel": "#FFFFFF",
     },
     "teal": {
-        "bg": "#04141A", "bg2": "#0A2E38", "accent": "#22D3EE", "accent2": "#34D399",
-        "glow": "#0E7490", "text": "#FFFFFF", "muted": "#A5F3FC", "panel": "#06222B",
+        "bg": "#D9F5EA", "bg2": "#E6FAF3", "accent": "#63DCC5", "accent2": "#8B75FF",
+        "deep": "#0B6E5D", "deep2": "#5F3DF5",
+        "glow": "#63DCC5", "text": "#29243F", "muted": "#3F5A52", "panel": "#FFFFFF",
     },
     "coral": {
-        "bg": "#180A0C", "bg2": "#3A1418", "accent": "#FB7185", "accent2": "#FBBF24",
-        "glow": "#BE123C", "text": "#FFFFFF", "muted": "#FECDD3", "panel": "#2A1015",
+        "bg": "#FFE0EC", "bg2": "#FFF0F6", "accent": "#FF83B7", "accent2": "#FFC857",
+        "deep": "#C2185B", "deep2": "#8A5A00",
+        "glow": "#FF83B7", "text": "#29243F", "muted": "#5A3A47", "panel": "#FFFFFF",
     },
     "emerald": {
-        "bg": "#04140E", "bg2": "#0B3325", "accent": "#4ADE80", "accent2": "#A3E635",
-        "glow": "#15803D", "text": "#FFFFFF", "muted": "#BBF7D0", "panel": "#08251B",
+        "bg": "#D9F5EA", "bg2": "#E9FAF3", "accent": "#63DCC5", "accent2": "#8B75FF",
+        "deep": "#0B6E5D", "deep2": "#5F3DF5",
+        "glow": "#63DCC5", "text": "#29243F", "muted": "#3F5A52", "panel": "#FFFFFF",
     },
     "magenta": {
-        "bg": "#150719", "bg2": "#341040", "accent": "#E879F9", "accent2": "#60A5FA",
-        "glow": "#A21CAF", "text": "#FFFFFF", "muted": "#F5D0FE", "panel": "#240D2E",
+        "bg": "#E9DEFF", "bg2": "#F5EEFF", "accent": "#FF83B7", "accent2": "#FFC857",
+        "deep": "#C2185B", "deep2": "#8A5A00",
+        "glow": "#FF83B7", "text": "#29243F", "muted": "#5A3A47", "panel": "#FFFFFF",
     },
     "azure": {
-        "bg": "#060F1F", "bg2": "#122C52", "accent": "#60A5FA", "accent2": "#22D3EE",
-        "glow": "#1D4ED8", "text": "#FFFFFF", "muted": "#BFDBFE", "panel": "#0A1B33",
+        "bg": "#FFF0C9", "bg2": "#FFF8EC", "accent": "#8B75FF", "accent2": "#63DCC5",
+        "deep": "#5F3DF5", "deep2": "#0B6E5D",
+        "glow": "#8B75FF", "text": "#29243F", "muted": "#5A5470", "panel": "#FFFFFF",
     },
     "sunset": {
-        "bg": "#1A0A06", "bg2": "#3F1A0B", "accent": "#FB923C", "accent2": "#F43F5E",
-        "glow": "#C2410C", "text": "#FFFFFF", "muted": "#FED7AA", "panel": "#2B120A",
+        "bg": "#FFE0EC", "bg2": "#FFF0F6", "accent": "#FFC857", "accent2": "#FF83B7",
+        "deep": "#8A5A00", "deep2": "#C2185B",
+        "glow": "#FFC857", "text": "#29243F", "muted": "#5A3A47", "panel": "#FFFFFF",
     },
 }
 
@@ -139,11 +148,48 @@ def progress(now, start, length):
 
 # ------------------------------------------------------------------------ text
 _EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]")
+_NON_ASCII_RUN = re.compile(r"[^\x00-\x7f]{2,}")
+
+
+def _repair_run(run):
+    """Undo one level of double-encoding for a single non-ASCII run.
+
+    Source PDFs/models occasionally deliver UTF-8 bytes that were decoded
+    as windows-1252 (double-encoded dashes, quotes and emoji). The run is
+    repaired only if it re-encodes to bytes that are valid UTF-8 with a
+    plausible result; legitimate accented text does not round-trip this way.
+    """
+    raw = bytearray()
+    for char in run:
+        try:
+            raw += char.encode("cp1252")
+        except UnicodeEncodeError:
+            if ord(char) < 256:  # windows-1252 undefined byte (e.g. 0x8F)
+                raw.append(ord(char))
+            else:
+                return run
+    try:
+        fixed = bytes(raw).decode("utf-8")
+    except UnicodeDecodeError:
+        return run
+    if fixed == run or any(ord(char) < 32 or 127 <= ord(char) < 160 for char in fixed):
+        return run
+    # Accept emoji/punctuation/symbol repairs (result mostly > U+00FF) and
+    # the two-character Latin-1 cases (middle dot, multiplication sign).
+    if all(ord(char) > 255 for char in fixed):
+        return fixed
+    if len(fixed) == 1 and run[0] in "ÂÃ":
+        return fixed
+    return run
+
+
+def repair_mojibake(text):
+    return _NON_ASCII_RUN.sub(lambda match: _repair_run(match.group(0)), text)
 
 
 def sanitize(value):
     """Strip characters the bundled fonts cannot draw (emoji, symbols)."""
-    text = str(value or "")
+    text = repair_mojibake(str(value or ""))
     text = _EMOJI.sub("", text)
     text = unicodedata.normalize("NFC", text)
     return re.sub(r"[ \t]+", " ", text).strip()
@@ -398,12 +444,31 @@ def pretty_math(value):
     return text
 
 
-def vignette(size, strength=90):
+def soft_panel(base, box, radius, fill, outline=None, outline_width=2,
+               shadow_alpha=44, shadow_dy=10, shadow_blur=10):
+    """Draw a rounded card with a soft drop shadow onto an RGBA image."""
+    shadow = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    shadow_draw = ImageDraw.Draw(shadow)
+    inset = shadow_blur  # keep the blurred shadow inside flush sprite edges
+    shadow_box = [box[0] + inset, box[1] + shadow_dy, box[2] - inset, box[3] + shadow_dy]
+    shadow_draw.rounded_rectangle(shadow_box, radius=radius, fill=(41, 36, 63, shadow_alpha))
+    if shadow_blur:
+        shadow = shadow.filter(ImageFilter.GaussianBlur(shadow_blur))
+    base.alpha_composite(shadow)
+    draw = ImageDraw.Draw(base)
+    draw.rounded_rectangle(
+        box, radius=radius, fill=rgba(fill, 255) if isinstance(fill, str) else fill,
+        outline=rgba(outline, 200) if isinstance(outline, str) else outline,
+        width=outline_width)
+    return draw
+
+
+def vignette(size, strength=90, colour="#29243F"):
     width, height = size
     small = Image.new("L", (24, 42), 0)
     draw = ImageDraw.Draw(small)
     draw.ellipse([-4, -6, 28, 48], fill=255)
     mask = small.filter(ImageFilter.GaussianBlur(4)).resize(size, Image.Resampling.BILINEAR)
-    layer = Image.new("RGBA", size, (0, 0, 0, strength))
+    layer = Image.new("RGBA", size, rgb(colour) + (strength,))
     layer.putalpha(mask.point(lambda value: int((255 - value) * strength / 255)))
     return layer

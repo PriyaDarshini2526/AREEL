@@ -83,7 +83,9 @@
                     {% for item in documents %}
                     <a href="/watch/{{ item.id }}">
                         {{ item.filename }}
-                        <span>{{ item.reel_count }} reels</span>
+                        <span>
+                            {% if item.status == 'storyboarding' %}building…{% else %}{{ item.reel_count }} reels{% endif %}
+                        </span>
                     </a>
                     {% endfor %}
                 </div>

@@ -6,11 +6,13 @@ while the browser polls for progress, and every job is retryable: the reel
 cache makes a retry of a finished reel a no-op.
 """
 
+import os
 import threading
 import time
 import traceback
 import uuid
 
+import config
 import store
 from render import media
 
@@ -18,6 +20,50 @@ _LOCK = threading.Lock()
 _JOBS = {}
 _LATEST = {}
 _WORKERS = {}
+_PERSIST_AT = {}
+
+
+# ------------------------------------------------------------------ persistence
+def _persist_path(document_id):
+    return os.path.join(config.JOBS_DIR, f"{document_id}.json")
+
+
+def _persist(job, force=False):
+    """Snapshot the job to disk (throttled) so progress survives a restart."""
+    if not force:
+        last = _PERSIST_AT.get(job["id"], 0)
+        if time.time() - last < 1.0:
+            return
+    _PERSIST_AT[job["id"]] = time.time()
+    try:
+        store.write_json(_persist_path(job["document_id"]), job)
+    except Exception:
+        traceback.print_exc()
+
+
+def _load_persisted(document_id):
+    """Load the last job for a document from a previous process.
+
+    A job that was queued/rendering when the server stopped can no longer be
+    running, so it is reported as interrupted (its finished reels still exist
+    on disk and will be skipped on resume).
+    """
+    payload = store.read_json(_persist_path(document_id))
+    if not payload or not payload.get("id"):
+        return None
+
+    if payload.get("status") in ("queued", "rendering"):
+        payload["status"] = "interrupted"
+        payload["error"] = payload.get("error") or "Rendering stopped when the server restarted."
+        try:
+            store.write_json(_persist_path(document_id), payload)
+        except Exception:
+            traceback.print_exc()
+
+    with _LOCK:
+        _JOBS.setdefault(payload["id"], payload)
+        _LATEST.setdefault(document_id, payload["id"])
+    return dict(payload)
 
 
 def _new_job(document_id, indices):
@@ -39,18 +85,24 @@ def _new_job(document_id, indices):
     with _LOCK:
         _JOBS[job["id"]] = job
         _LATEST[document_id] = job["id"]
+        _persist(job, force=True)
     return job
 
 
 def _update(job, **fields):
     with _LOCK:
         job.update(fields)
+        _persist(job, force="status" in fields)
 
 
 def _append_result(job, result):
     with _LOCK:
         job["results"].append(result)
-        job["completed"] = len([item for item in job["results"] if item.get("ok")])
+        # "completed" tracks position through the queue (success or failure) so
+        # the progress label never stalls on a failed reel.
+        job["completed"] = len(job["results"])
+        job["succeeded"] = len([item for item in job["results"] if item.get("ok")])
+        _persist(job, force=True)
 
 
 def _render(document, indices, job):
@@ -94,10 +146,14 @@ def _render(document, indices, job):
             })
 
     failed = [item for item in job["results"] if not item.get("ok")]
+    succeeded = len(job["results"]) - len(failed)
+    all_failed = bool(failed) and len(failed) == len(indices)
     _update(
         job,
-        status="failed" if failed and len(failed) == len(indices) else "done",
-        percent=100,
+        status="failed" if all_failed else "done",
+        # A fully failed job must not report 100% as if it succeeded.
+        percent=0 if all_failed else 100,
+        succeeded=succeeded,
         finished_at=time.time(),
         error=(failed[0]["error"] if failed else None),
     )
@@ -155,7 +211,9 @@ def latest(document_id):
     with _LOCK:
         job_id = _LATEST.get(document_id)
         job = _JOBS.get(job_id) if job_id else None
-        return dict(job) if job else None
+        if job:
+            return dict(job)
+    return _load_persisted(document_id)
 
 
 def is_busy(document_id):
